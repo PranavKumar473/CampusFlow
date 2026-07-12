@@ -2,7 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '../../utils/axios';
 import { useAuthStore } from '../../store/authStore';
-import { Bot, ClipboardCheck, Clock, IndianRupee, FileText, Loader2, Sparkles } from 'lucide-react';
+import { Bot, ClipboardCheck, Clock, IndianRupee, FileText, Loader2, Sparkles, BookOpen } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Skeleton, SkeletonCardGrid, SkeletonChart, SkeletonList } from '../../components/Skeleton';
 
@@ -28,23 +28,35 @@ export default function StudentDashboard() {
     }
   });
 
+  // Fetch schedule
+  const { data: schedules } = useQuery({
+    queryKey: ['studentSchedules', studentId],
+    queryFn: async () => {
+      const res = await axiosInstance.get('/courses/schedules');
+      // For demo, schedules are mapped to courses in MCA department
+      return res.data.data;
+    }
+  });
+
+  // Real-time greeting picker
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Good Morning ☀️';
+    if (hour >= 12 && hour < 17) return 'Good Afternoon 🌤️';
+    if (hour >= 17 && hour < 21) return 'Good Evening 🌅';
+    return 'Good Night 🌙';
+  };
+
   if (perfLoading) {
     return (
       <div className="space-y-8">
-        {/* Top Hero */}
         <div className="relative overflow-hidden rounded-3xl bg-dark-gradient text-white p-8 shadow-xl border border-white/5">
-          <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#14B8A6]/10 rounded-full blur-[80px] pointer-events-none" />
-          <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-[#4338CA]/10 rounded-full blur-[80px] pointer-events-none" />
           <div className="relative z-10 space-y-2">
-            <h1 className="text-3xl font-extrabold tracking-tight text-white">Good Morning 👋</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-white">{getGreeting()} 👋</h1>
             <p className="text-slate-300 text-sm max-w-md">Welcome back, {user.profile?.name || 'Student'}. Manage your courses, view grades, and check timetables efficiently.</p>
           </div>
         </div>
-
-        {/* KPI Cards Skeleton */}
         <SkeletonCardGrid count={4} />
-
-        {/* Chart and Lists Skeleton */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <SkeletonChart />
@@ -60,7 +72,6 @@ export default function StudentDashboard() {
 
   const attendanceRate = perfRes?.attendancePercentage || '100';
   const isDebarredWarning = parseFloat(attendanceRate) < 75;
-
   const pendingFeeInvoice = feesRes?.find(f => f.status === 'PENDING');
 
   const cards = [
@@ -77,7 +88,7 @@ export default function StudentDashboard() {
         <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#14B8A6]/10 rounded-full blur-[80px] pointer-events-none" />
         <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-[#4338CA]/10 rounded-full blur-[80px] pointer-events-none" />
         <div className="relative z-10 space-y-2">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">Good Morning 👋</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">{getGreeting()}</h1>
           <p className="text-slate-300 text-sm max-w-md">Welcome back, {user.profile?.name || 'Student'}. Manage your courses, view grades, and check timetables efficiently.</p>
         </div>
       </div>
@@ -111,43 +122,79 @@ export default function StudentDashboard() {
       {/* Subject performance comparison */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Performance Chart */}
-        <div className="glass-card lg:col-span-2 p-6">
+        {/* Performance Chart with High-Quality Gradients & Custom Tooltips */}
+        <div className="glass-card lg:col-span-2 p-6 flex flex-col justify-between">
           <h3 className="font-bold text-lg mb-6">Subject Performance Analysis</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={perfRes?.subjectWisePerformance || []}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.1}/>
-                <XAxis dataKey="code" stroke="#64748b" fontSize={11}/>
-                <YAxis stroke="#64748b" fontSize={11} domain={[0, 10]}/>
-                <Tooltip contentStyle={{ backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '12px' }}/>
-                <Bar dataKey="gpa" name="Grade Point (out of 10)" fill="#14B8A6" radius={[4, 4, 0, 0]} />
+                <defs>
+                  <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4338CA" stopOpacity={0.95}/>
+                    <stop offset="100%" stopColor="#14B8A6" stopOpacity={0.8}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.15}/>
+                <XAxis dataKey="code" stroke="#64748b" fontSize={11} tickLine={false}/>
+                <YAxis stroke="#64748b" fontSize={11} domain={[0, 10]} tickLine={false}/>
+                <Tooltip
+                  cursor={{ fill: 'rgba(255,255,255,0.03)', radius: 8 }}
+                  contentStyle={{
+                    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                    borderColor: 'rgba(255,255,255,0.08)',
+                    borderRadius: '16px',
+                    backdropFilter: 'blur(8px)',
+                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+                  }}
+                  itemStyle={{ color: '#F8FAFC', fontSize: 11, fontWeight: 'bold' }}
+                  labelStyle={{ color: '#94A3B8', fontSize: 10, marginBottom: 4 }}
+                />
+                <Bar dataKey="gpa" name="Grade Point" fill="url(#barGrad)" radius={[8, 8, 0, 0]} animationDuration={1000} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Upcoming events calendar */}
-        <div className="glass-card lg:col-span-1 space-y-4 p-6">
+        {/* Scrollable Schedules Section */}
+        <div className="glass-card lg:col-span-1 space-y-4 p-6 flex flex-col justify-between">
           <h3 className="font-bold text-lg">Upcoming Schedules</h3>
-          <div className="space-y-3">
-            <div className="p-4 bg-[#14B8A6]/10 border border-[#14B8A6]/20 rounded-2xl">
-              <span className="text-[10px] text-[#14B8A6] font-bold uppercase tracking-wider">Exam retest</span>
-              <p className="font-bold text-sm mt-0.5">Operating Systems Midterm</p>
-              <div className="flex items-center gap-2 mt-2 text-[10px] text-slate-400">
-                <Clock className="h-3 w-3" />
-                <span>Dec 8th at 10:00 AM | LH-102</span>
+          <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+            {schedules && schedules.length > 0 ? (
+              schedules.map(slot => (
+                <div key={slot.id} className="p-3 bg-white/5 border border-white/5 rounded-2xl flex items-center justify-between gap-3 hover:scale-[1.01] transition-transform">
+                  <div className="space-y-1">
+                    <p className="font-bold text-xs">{slot.course?.name}</p>
+                    <div className="flex items-center gap-1.5 text-[9px] text-slate-400 font-mono">
+                      <Clock className="h-3 w-3" />
+                      <span>{slot.dayOfWeek} {slot.startTime} - {slot.endTime}</span>
+                    </div>
+                  </div>
+                  <span className="text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded">
+                    {slot.room}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="space-y-3">
+                <div className="p-4 bg-[#14B8A6]/10 border border-[#14B8A6]/20 rounded-2xl">
+                  <span className="text-[10px] text-[#14B8A6] font-bold uppercase tracking-wider">Exam retest</span>
+                  <p className="font-bold text-sm mt-0.5">Mobile Applications Midterm</p>
+                  <div className="flex items-center gap-2 mt-2 text-[10px] text-slate-400">
+                    <Clock className="h-3 w-3" />
+                    <span>Dec 8th at 10:00 AM | LH-102</span>
+                  </div>
+                </div>
+                
+                <div className="p-4 bg-[#4338CA]/10 border border-[#4338CA]/20 rounded-2xl">
+                  <span className="text-[10px] text-[#4338CA] font-bold uppercase tracking-wider">Lab Viva</span>
+                  <p className="font-bold text-sm mt-0.5">Analysis of Algorithms Lab</p>
+                  <div className="flex items-center gap-2 mt-2 text-[10px] text-slate-400">
+                    <Clock className="h-3 w-3" />
+                    <span>Dec 12th at 2:00 PM | MAD Lab</span>
+                  </div>
+                </div>
               </div>
-            </div>
-            
-            <div className="p-4 bg-[#4338CA]/10 border border-[#4338CA]/20 rounded-2xl">
-              <span className="text-[10px] text-[#4338CA] font-bold uppercase tracking-wider">Lab Viva</span>
-              <p className="font-bold text-sm mt-0.5">Database Systems Lab Exam</p>
-              <div className="flex items-center gap-2 mt-2 text-[10px] text-slate-400">
-                <Clock className="h-3 w-3" />
-                <span>Dec 12th at 2:00 PM | DBMS Lab</span>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 

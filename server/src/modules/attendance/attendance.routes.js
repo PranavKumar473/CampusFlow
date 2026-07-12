@@ -266,10 +266,6 @@ router.get('/student/:id', authenticate, async (req, res, next) => {
     if (req.user.role === 'STUDENT' && req.user.studentProfile?.id !== id) {
       return res.status(403).json({ success: false, message: 'Forbidden' });
     }
-    if (req.user.role === 'PARENT') {
-      const isChild = req.user.parentProfile?.students.some(s => s.id === id);
-      if (!isChild) return res.status(403).json({ success: false, message: 'Forbidden' });
-    }
 
     const records = await prisma.attendance.findMany({
       where: { studentId: id },

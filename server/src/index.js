@@ -19,6 +19,8 @@ import analyticsRouter from './modules/analytics/analytics.routes.js';
 import aiRouter from './modules/ai/ai.routes.js';
 import discussionsRouter from './modules/discussions/discussions.routes.js';
 import notificationsRouter from './modules/notifications/notifications.routes.js';
+import counsellorRouter from './modules/counsellor/counsellor.routes.js';
+import electivesRouter from './modules/electives/electives.routes.js';
 
 
 const app = express();
@@ -55,6 +57,8 @@ app.use('/api/v1/analytics', analyticsRouter);
 app.use('/api/v1/ai', aiRouter);
 app.use('/api/v1/discussions', discussionsRouter);
 app.use('/api/v1/notifications', notificationsRouter);
+app.use('/api/v1/counsellor', counsellorRouter);
+app.use('/api/v1/electives', electivesRouter);
 
 
 // Health check endpoint

@@ -1,0 +1,11 @@
+- admin/00_dashboard.png - admin: post-login dashboard
+- admin/01_dashboard.png - Dashboard: default state
+- admin/02_students.png - Students: default state
+- admin/03_students_search.png - Students: search/filter state
+- admin/04_teachers.png - Teachers: default state
+- admin/05_courses.png - Courses: default state
+- admin/06_discussions.png - Discussions: default state
+- admin/07_notice-board.png - Notice Board: default state
+- admin/08_reports.png - Reports: default state
+- admin/09_global_notifications.png - admin: opened Notifications
+- admin/10_global_ai-chat-panel.png - admin: opened AI Chat Panel

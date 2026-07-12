@@ -1,0 +1,10 @@
+- teacher/00_dashboard.png - teacher: post-login dashboard
+- teacher/01_dashboard.png - Dashboard: default state
+- teacher/02_manual-attendance.png - Manual Attendance: default state
+- teacher/03_qr-attendance.png - QR Attendance: default state
+- teacher/04_assignments.png - Assignments: default state
+- teacher/05_marks-results.png - Marks & Results: default state
+- teacher/06_discussions.png - Discussions: default state
+- teacher/07_announcements.png - Announcements: default state
+- teacher/08_global_notifications.png - teacher: opened Notifications
+- teacher/09_global_ai-chat-panel.png - teacher: opened AI Chat Panel

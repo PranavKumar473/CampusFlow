@@ -16,6 +16,7 @@ function PageLoader() {
 
 // Lazy loaded page components
 const Login = lazy(() => import('../pages/auth/Login'));
+const Signup = lazy(() => import('../pages/auth/Signup'));
 const ForgotPassword = lazy(() => import('../pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('../pages/auth/ResetPassword'));
 
@@ -41,6 +42,9 @@ const StudentPlacements = lazy(() => import('../pages/student/Placements'));
 
 const ParentDashboard = lazy(() => import('../pages/parent/Dashboard'));
 const Discussions = lazy(() => import('../pages/shared/Discussions'));
+const Profile = lazy(() => import('../pages/shared/Profile'));
+const CounsellorPanel = lazy(() => import('../pages/teacher/CounsellorPanel'));
+const StudentElectives = lazy(() => import('../pages/student/Electives'));
 
 // Full-screen loading splash shown while the refresh token call is in flight
 function SessionLoader() {
@@ -106,6 +110,7 @@ export default function AppRoutes() {
         
         {/* Guest Routes */}
         <Route path="/login" element={<GuestGuard><Login /></GuestGuard>} />
+        <Route path="/signup" element={<GuestGuard><Signup /></GuestGuard>} />
         <Route path="/forgot-password" element={<GuestGuard><ForgotPassword /></GuestGuard>} />
         <Route path="/reset-password" element={<GuestGuard><ResetPassword /></GuestGuard>} />
 
@@ -122,6 +127,7 @@ export default function AppRoutes() {
                   <Route path="notices" element={<NoticeBoard />} />
                   <Route path="reports" element={<Reports />} />
                   <Route path="discussions" element={<Discussions />} />
+                  <Route path="profile" element={<Profile />} />
                   <Route path="*" element={<Navigate to="dashboard" replace />} />
                 </Routes>
               </DashboardLayout>
@@ -140,8 +146,10 @@ export default function AppRoutes() {
                   <Route path="qr" element={<AttendanceQR />} />
                   <Route path="assignments" element={<TeacherAssignments />} />
                   <Route path="marks" element={<TeacherMarks />} />
+                  <Route path="counsellor" element={<CounsellorPanel />} />
                   <Route path="discussions" element={<Discussions />} />
                   <Route path="notices" element={<NoticeBoard />} />
+                  <Route path="profile" element={<Profile />} />
                   <Route path="*" element={<Navigate to="dashboard" replace />} />
                 </Routes>
               </DashboardLayout>
@@ -161,8 +169,10 @@ export default function AppRoutes() {
                   <Route path="assignments" element={<StudentAssignments />} />
                   <Route path="fees" element={<StudentFees />} />
                   <Route path="placements" element={<StudentPlacements />} />
+                  <Route path="electives" element={<StudentElectives />} />
                   <Route path="discussions" element={<Discussions />} />
                   <Route path="notices" element={<NoticeBoard />} />
+                  <Route path="profile" element={<Profile />} />
                   <Route path="*" element={<Navigate to="dashboard" replace />} />
                 </Routes>
               </DashboardLayout>

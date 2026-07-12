@@ -1,0 +1,18 @@
+{
+  "name": "CampusFlow ERP",
+  "short_name": "CampusFlow",
+  "description": "Progressive Web App for RVCE Student ERP and Placement Coordinator Management.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#4338CA",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

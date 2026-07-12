@@ -6,7 +6,7 @@ import { generateAIContent } from '../../utils/gemini.js';
 const router = Router();
 
 // @route   POST /api/v1/ai/chat
-// Access:  STUDENT, TEACHER, ADMIN, PARENT
+// Access:  STUDENT, TEACHER, ADMIN
 router.post('/chat', authenticate, async (req, res, next) => {
   try {
     const { message } = req.body;
@@ -40,9 +40,10 @@ Email: ${req.user.email}
 
       systemInstruction += `Student Details:
 - Name: ${student.name}
-- Roll Number: ${student.rollNumber}
+- USN: ${student.usn}
+- Section: ${student.section}
 - Semester: ${student.semester}
-- Department: ${student.department?.name || 'CSE'}
+- Department: ${student.department?.name || 'MCA'}
 - CGPA: ${cgpa}
 - Current Attendance: ${attRate}% (Present ${present} of ${total} classes)
 `;
@@ -50,8 +51,8 @@ Email: ${req.user.email}
       const teacher = req.user.teacherProfile;
       systemInstruction += `Teacher Details:
 - Name: ${teacher.name}
-- Qualifications: ${teacher.qualifications}
-- Experience: ${teacher.experience} years
+- Is Counsellor: ${teacher.isCounsellor ? 'Yes' : 'No'}
+- Department: ${teacher.department?.name || 'MCA'}
 `;
     }
 
@@ -69,7 +70,7 @@ Email: ${req.user.email}
 });
 
 // @route   GET /api/v1/ai/report/:studentId
-// Access:  ADMIN, TEACHER, STUDENT, PARENT
+// Access:  ADMIN, TEACHER, STUDENT
 router.get('/report/:studentId', authenticate, async (req, res, next) => {
   try {
     const { studentId } = req.params;
@@ -103,7 +104,7 @@ router.get('/report/:studentId', authenticate, async (req, res, next) => {
     const cgpa = count > 0 ? (pts / count).toFixed(2) : '8.40';
 
     // Call AI to write a formal summary report of the student
-    const prompt = `Write a professional academic performance summary report for student ${student.name} (Roll No: ${student.rollNumber}) in CSE department.
+    const prompt = `Write a professional academic performance summary report for student ${student.name} (USN: ${student.usn}) in MCA department.
 CGPA is ${cgpa}/10.0.
 Attendance rate is ${attRate}%.
 Number of graded assignments submitted is ${count}.
@@ -111,6 +112,7 @@ Provide:
 1. Executive Summary of academic health
 2. Key strengths
 3. Recommendations for improvement
+4. Role-specific advice (Section: ${student.section})
 Format the response using clear sections. Keep it professional.`;
 
     const systemInstruction = 'You are the University Director\'s Academic advisor assistant.';
@@ -121,7 +123,7 @@ Format the response using clear sections. Keep it professional.`;
       data: {
         student: {
           name: student.name,
-          rollNumber: student.rollNumber,
+          usn: student.usn,
           semester: student.semester,
           department: student.department?.name,
           cgpa,

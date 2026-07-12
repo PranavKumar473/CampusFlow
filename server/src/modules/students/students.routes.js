@@ -5,6 +5,14 @@ import { authenticate, authorize } from '../../middlewares/auth.js';
 
 const router = Router();
 
+// Helper to derive section from USN
+function deriveSectionFromUSN(usn) {
+  const match = usn.match(/(\d+)$/);
+  if (!match) return 'A';
+  const num = parseInt(match[1], 10);
+  return num > 60 ? 'B' : 'A';
+}
+
 // @route   GET /api/v1/students
 // Access:  ADMIN, TEACHER
 router.get('/', authenticate, authorize('ADMIN', 'TEACHER'), async (req, res, next) => {
@@ -24,7 +32,7 @@ router.get('/', authenticate, authorize('ADMIN', 'TEACHER'), async (req, res, ne
         search ? {
           OR: [
             { name: { contains: search, mode: 'insensitive' } },
-            { rollNumber: { contains: search, mode: 'insensitive' } },
+            { usn: { contains: search, mode: 'insensitive' } },
             { user: { email: { contains: search, mode: 'insensitive' } } }
           ]
         } : {},
@@ -43,7 +51,7 @@ router.get('/', authenticate, authorize('ADMIN', 'TEACHER'), async (req, res, ne
           department: true,
           user: { select: { email: true, isBlocked: true } }
         },
-        orderBy: { rollNumber: 'asc' }
+        orderBy: { usn: 'asc' }
       })
     ]);
 
@@ -66,20 +74,14 @@ router.get('/', authenticate, authorize('ADMIN', 'TEACHER'), async (req, res, ne
 });
 
 // @route   GET /api/v1/students/:id
-// Access:  ADMIN, TEACHER, STUDENT (own profile), PARENT (child profile)
+// Access:  ADMIN, TEACHER, STUDENT (own profile)
 router.get('/:id', authenticate, async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    // RBAC Guard - students can only see their own, parents can only see their children
+    // RBAC Guard - students can only see their own
     if (req.user.role === 'STUDENT' && req.user.studentProfile?.id !== id) {
       return res.status(403).json({ success: false, message: 'Forbidden: You can only access your own profile.' });
-    }
-    if (req.user.role === 'PARENT') {
-      const isChild = req.user.parentProfile?.students.some(s => s.id === id);
-      if (!isChild) {
-        return res.status(403).json({ success: false, message: 'Forbidden: You can only access your child\'s profile.' });
-      }
     }
 
     const student = await prisma.student.findFirst({
@@ -87,7 +89,8 @@ router.get('/:id', authenticate, async (req, res, next) => {
       include: {
         department: true,
         user: { select: { email: true, role: true } },
-        parent: true
+        counsellorAssignment: { include: { teacher: true } },
+        electiveEnrollments: { include: { subject: true } },
       }
     });
 
@@ -105,28 +108,37 @@ router.get('/:id', authenticate, async (req, res, next) => {
 });
 
 // @route   PUT /api/v1/students/:id
-// Access:  ADMIN
-router.put('/:id', authenticate, authorize('ADMIN'), async (req, res, next) => {
+// Access:  ADMIN, STUDENT (some editable fields)
+router.put('/:id', authenticate, async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { name, phone, address, departmentId, semester, profilePhoto, parentName, parentEmail, parentPhone } = req.body;
+    const { name, phone, personalEmail, address, departmentId, semester, profilePhoto, isSPC } = req.body;
 
     const student = await prisma.student.findFirst({ where: { id, deletedAt: null } });
     if (!student) return res.status(404).json({ success: false, message: 'Student profile not found.' });
 
+    // Students can edit their own phone, personalEmail, address, and profilePhoto.
+    // Admin can edit everything.
+    const isOwner = req.user.role === 'STUDENT' && req.user.studentProfile?.id === id;
+    const isAdmin = req.user.role === 'ADMIN';
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ success: false, message: 'Forbidden: You cannot modify this profile.' });
+    }
+
+    const updateData = {};
+    if (name !== undefined && isAdmin) updateData.name = name;
+    if (phone !== undefined) updateData.phone = phone;
+    if (personalEmail !== undefined) updateData.personalEmail = personalEmail;
+    if (address !== undefined) updateData.address = address;
+    if (departmentId !== undefined && isAdmin) updateData.departmentId = departmentId;
+    if (semester !== undefined && isAdmin) updateData.semester = parseInt(semester, 10);
+    if (profilePhoto !== undefined) updateData.profilePhoto = profilePhoto;
+    if (isSPC !== undefined && isAdmin) updateData.isSPC = isSPC;
+
     const updated = await prisma.student.update({
       where: { id },
-      data: {
-        name,
-        phone,
-        address,
-        departmentId,
-        semester: semester ? parseInt(semester, 10) : undefined,
-        profilePhoto,
-        parentName,
-        parentEmail,
-        parentPhone
-      },
+      data: updateData,
       include: { department: true }
     });
 
@@ -172,10 +184,9 @@ router.delete('/:id', authenticate, authorize('ADMIN'), async (req, res, next) =
 
 // @route   POST /api/v1/students/bulk-import
 // Access:  ADMIN
-// Expects an array of students in JSON: req.body.students
 router.post('/bulk-import', authenticate, authorize('ADMIN'), async (req, res, next) => {
   try {
-    const { students } = req.body; // Array of students
+    const { students } = req.body;
     if (!students || !Array.isArray(students) || students.length === 0) {
       return res.status(400).json({ success: false, message: 'Please provide a non-empty array of students.' });
     }
@@ -186,10 +197,10 @@ router.post('/bulk-import', authenticate, authorize('ADMIN'), async (req, res, n
     let importedCount = 0;
 
     for (const [index, std] of students.entries()) {
-      const { email, name, rollNumber, phone, departmentCode, semester, parentName, parentEmail, parentPhone } = std;
+      const { email, name, usn, phone, personalEmail, departmentCode, semester } = std;
 
-      if (!email || !name || !rollNumber) {
-        errors.push(`Row ${index + 1}: Missing email, name, or roll number.`);
+      if (!email || !name || !usn) {
+        errors.push(`Row ${index + 1}: Missing email, name, or USN.`);
         continue;
       }
 
@@ -201,9 +212,9 @@ router.post('/bulk-import', authenticate, authorize('ADMIN'), async (req, res, n
           continue;
         }
 
-        const rollExists = await prisma.student.findUnique({ where: { rollNumber } });
-        if (rollExists) {
-          errors.push(`Row ${index + 1}: Roll number ${rollNumber} already exists.`);
+        const usnExists = await prisma.student.findUnique({ where: { usn } });
+        if (usnExists) {
+          errors.push(`Row ${index + 1}: USN ${usn} already exists.`);
           continue;
         }
 
@@ -214,40 +225,23 @@ router.post('/bulk-import', authenticate, authorize('ADMIN'), async (req, res, n
           if (dept) departmentId = dept.id;
         }
 
+        const section = deriveSectionFromUSN(usn);
+
         await prisma.$transaction(async (tx) => {
           const u = await tx.user.create({
             data: { email, passwordHash: defaultPassword, role: 'STUDENT' }
           });
-          
-          let parentId = null;
-          if (parentEmail) {
-            let pUser = await tx.user.findUnique({ where: { email: parentEmail } });
-            if (!pUser) {
-              pUser = await tx.user.create({
-                data: { email: parentEmail, passwordHash: defaultPassword, role: 'PARENT' }
-              });
-              const pProf = await tx.parent.create({
-                data: { userId: pUser.id, name: parentName || 'Parent', phone: parentPhone || '' }
-              });
-              parentId = pProf.id;
-            } else {
-              const pProf = await tx.parent.findUnique({ where: { userId: pUser.id } });
-              if (pProf) parentId = pProf.id;
-            }
-          }
 
           await tx.student.create({
             data: {
               userId: u.id,
               name,
-              rollNumber,
+              usn,
               phone: phone?.toString() || null,
+              personalEmail: personalEmail || null,
+              section,
               departmentId,
               semester: semester ? parseInt(semester, 10) : 1,
-              parentName: parentName || '',
-              parentEmail: parentEmail || '',
-              parentPhone: parentPhone?.toString() || '',
-              parentId
             }
           });
         });
@@ -273,7 +267,7 @@ router.post('/bulk-import', authenticate, authorize('ADMIN'), async (req, res, n
 });
 
 // @route   GET /api/v1/students/:id/performance
-// Access:  ADMIN, TEACHER, STUDENT (own), PARENT (child)
+// Access:  ADMIN, TEACHER, STUDENT (own)
 router.get('/:id/performance', authenticate, async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -281,10 +275,6 @@ router.get('/:id/performance', authenticate, async (req, res, next) => {
     // RBAC validation
     if (req.user.role === 'STUDENT' && req.user.studentProfile?.id !== id) {
       return res.status(403).json({ success: false, message: 'Forbidden' });
-    }
-    if (req.user.role === 'PARENT') {
-      const isChild = req.user.parentProfile?.students.some(s => s.id === id);
-      if (!isChild) return res.status(403).json({ success: false, message: 'Forbidden' });
     }
 
     // Retrieve attendance stats

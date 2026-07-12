@@ -10,8 +10,6 @@ import {
   Mail,
   Lock,
   Loader2,
-  Chrome,
-  ChevronDown,
   Sun,
   Moon,
   Sparkles,
@@ -29,11 +27,6 @@ export default function Login() {
   const setSession = useAuthStore((state) => state.setSession);
   const { theme, toggleTheme } = useThemeStore();
   const [error, setError] = useState('');
-  const [googleLoading, setGoogleLoading] = useState(false);
-  
-  // Custom dropdown state
-  const [selectedRole, setSelectedRole] = useState('STUDENT');
-  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const {
     register,
@@ -58,41 +51,14 @@ export default function Login() {
       const { accessToken, user } = res.data.data;
       setSession(accessToken, user);
 
-      // Redirect to respective dashboard
+      // Redirect to respective dashboard based on authenticated user role
       if (user.role === 'ADMIN') navigate('/admin/dashboard');
       else if (user.role === 'TEACHER') navigate('/teacher/dashboard');
       else if (user.role === 'STUDENT') navigate('/student/dashboard');
-      else if (user.role === 'PARENT') navigate('/parent/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
     }
   };
-
-  const handleGoogleLogin = async (mockRoleToken) => {
-    setError('');
-    setGoogleLoading(true);
-    try {
-      const res = await axiosInstance.post('/auth/google', { token: mockRoleToken });
-      const { accessToken, user } = res.data.data;
-      setSession(accessToken, user);
-
-      if (user.role === 'ADMIN') navigate('/admin/dashboard');
-      else if (user.role === 'TEACHER') navigate('/teacher/dashboard');
-      else if (user.role === 'STUDENT') navigate('/student/dashboard');
-      else if (user.role === 'PARENT') navigate('/parent/dashboard');
-    } catch (err) {
-      setError('Google Sign-In failed.');
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
-
-  const roles = [
-    { key: 'ADMIN', label: 'Admin' },
-    { key: 'TEACHER', label: 'Teacher' },
-    { key: 'STUDENT', label: 'Student' },
-    { key: 'PARENT', label: 'Parent' }
-  ];
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F8FAFC] dark:bg-[#020617] transition-colors duration-300">
@@ -118,7 +84,7 @@ export default function Login() {
               <span className="text-campus-gradient">Manage Your Campus.</span>
             </h2>
             <p className="text-slate-400 text-base leading-relaxed">
-              Experience CampusFlow's ERP environment with real-time analytics, grade heatmaps, contactless QR attendance logging, and an integrated AI assistant.
+              Experience CampusFlow's ERP environment with real-time analytics, grade summaries, counselling records, and discussion boards.
             </p>
           </div>
 
@@ -187,7 +153,7 @@ export default function Login() {
           <div className="glass-card p-8 border border-white/20 dark:border-white/5 shadow-2xl relative">
             <div className="space-y-1.5 mb-6">
               <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                Sign In to portal
+                Sign In to Portal
               </h1>
               <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
                 Enter your credentials to enter ERP system
@@ -201,43 +167,6 @@ export default function Login() {
             )}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              
-              {/* Custom Dropdown Role Selector */}
-              <div className="space-y-1.5 relative">
-                <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Access Role</label>
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setDropdownOpen(!dropdownOpen)}
-                    className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/40 dark:bg-[#0f172a]/60 border border-[#E2E8F0] dark:border-white/5 text-[#0F172A] dark:text-[#F8FAFC] text-sm outline-none transition-all hover:shadow-glow duration-300 font-semibold"
-                  >
-                    <span>{roles.find(r => r.key === selectedRole)?.label}</span>
-                    <ChevronDown className="h-4 w-4 text-slate-400" />
-                  </button>
-
-                  {dropdownOpen && (
-                    <div className="absolute top-full left-0 right-0 mt-2 z-20 rounded-xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-white/10 shadow-xl overflow-hidden">
-                      {roles.map((roleOption) => (
-                        <div
-                          key={roleOption.key}
-                          onClick={() => {
-                            setSelectedRole(roleOption.key);
-                            setDropdownOpen(false);
-                          }}
-                          className={`px-4 py-3 text-sm cursor-pointer transition-all duration-200 ${
-                            selectedRole === roleOption.key
-                              ? 'bg-campus-gradient text-white font-bold'
-                              : 'hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20 text-slate-700 dark:text-slate-200'
-                          }`}
-                        >
-                          {roleOption.label}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
               {/* Email */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Email Address</label>
@@ -249,7 +178,8 @@ export default function Login() {
                     type="email"
                     {...register('email')}
                     className="glass-input pl-10 text-sm"
-                    placeholder="name@university.edu"
+                    placeholder="name@rvce.edu.in"
+                    required
                   />
                 </div>
                 {errors.email && (
@@ -274,6 +204,7 @@ export default function Login() {
                     {...register('password')}
                     className="glass-input pl-10 text-sm"
                     placeholder="••••••••"
+                    required
                   />
                 </div>
                 {errors.password && (
@@ -298,42 +229,13 @@ export default function Login() {
               </button>
             </form>
 
-            <div className="relative my-6 text-center">
-              <span className="absolute inset-x-0 top-1/2 border-t border-[#E2E8F0] dark:border-white/5 z-0"></span>
-              <span className="relative bg-white dark:bg-[#111827] px-3 text-[10px] text-slate-400 dark:text-slate-500 z-10 font-bold tracking-wider">
-                DEVELOPMENT SIMULATOR LOGINS
-              </span>
-            </div>
-
-            {/* Quick Mock Login Roles */}
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                onClick={() => handleGoogleLogin('mock-admin-token')}
-                disabled={googleLoading}
-                className="px-2 py-2.5 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-white/5 hover:border-[#4338CA] text-slate-700 dark:text-slate-300 hover:text-[#4338CA] dark:hover:text-[#14B8A6] rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all"
-              >
-                <Chrome className="h-3.5 w-3.5 text-red-500" />
-                Admin
-              </button>
-              <button
-                onClick={() => handleGoogleLogin('mock-teacher-token')}
-                disabled={googleLoading}
-                className="px-2 py-2.5 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-white/5 hover:border-[#4338CA] text-slate-700 dark:text-slate-300 hover:text-[#4338CA] dark:hover:text-[#14B8A6] rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all"
-              >
-                <Chrome className="h-3.5 w-3.5 text-yellow-500" />
-                Teacher
-              </button>
-              <button
-                onClick={() => handleGoogleLogin('mock-student-token')}
-                disabled={googleLoading}
-                className="px-2 py-2.5 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-white/5 hover:border-[#4338CA] text-slate-700 dark:text-slate-300 hover:text-[#4338CA] dark:hover:text-[#14B8A6] rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all"
-              >
-                <Chrome className="h-3.5 w-3.5 text-blue-500" />
-                Student
-              </button>
+            <div className="mt-6 text-center text-xs">
+              <span className="text-slate-400 font-semibold">Don't have an account? </span>
+              <Link to="/signup" className="text-[#4338CA] dark:text-[#14B8A6] font-bold hover:underline">
+                Sign Up
+              </Link>
             </div>
           </div>
-
         </div>
       </div>
     </div>

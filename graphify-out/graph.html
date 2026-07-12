@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>graphify - graphify-out/graph.html</title>
+<script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"
+        integrity="sha384-Ux6phic9PEHJ38YtrijhkzyJ8yQlH8i/+buBR8s3mAZOJrP1gwyvAcIYl3GWtpX1"
+        crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f0f1a; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display: flex; height: 100vh; overflow: hidden; }
+  #graph { flex: 1; }
+  #sidebar { width: 280px; background: #1a1a2e; border-left: 1px solid #2a2a4e; display: flex; flex-direction: column; overflow: hidden; }
+  #search-wrap { padding: 12px; border-bottom: 1px solid #2a2a4e; }
+  #search { width: 100%; background: #0f0f1a; border: 1px solid #3a3a5e; color: #e0e0e0; padding: 7px 10px; border-radius: 6px; font-size: 13px; outline: none; }
+  #search:focus { border-color: #4E79A7; }
+  #search-results { max-height: 140px; overflow-y: auto; padding: 4px 12px; border-bottom: 1px solid #2a2a4e; display: none; }
+  .search-item { padding: 4px 6px; cursor: pointer; border-radius: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-item:hover { background: #2a2a4e; }
+  #info-panel { padding: 14px; border-bottom: 1px solid #2a2a4e; min-height: 140px; }
+  #info-panel h3 { font-size: 13px; color: #aaa; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  #info-content { font-size: 13px; color: #ccc; line-height: 1.6; }
+  #info-content .field { margin-bottom: 5px; }
+  #info-content .field b { color: #e0e0e0; }
+  #info-content .empty { color: #555; font-style: italic; }
+  .neighbor-link { display: block; padding: 2px 6px; margin: 2px 0; border-radius: 3px; cursor: pointer; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid #333; }
+  .neighbor-link:hover { background: #2a2a4e; }
+  #neighbors-list { max-height: 160px; overflow-y: auto; margin-top: 4px; }
+  #legend-wrap { flex: 1; overflow-y: auto; padding: 12px; }
+  #legend-wrap h3 { font-size: 13px; color: #aaa; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .legend-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; border-radius: 4px; font-size: 12px; }
+  .legend-item:hover { background: #2a2a4e; padding-left: 4px; }
+  .legend-item.dimmed { opacity: 0.35; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend-count { color: #666; font-size: 11px; }
+  #stats { padding: 10px 14px; border-top: 1px solid #2a2a4e; font-size: 11px; color: #555; }
+  #legend-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 4px 0; }
+  #legend-controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: #aaa; user-select: none; }
+  #legend-controls label:hover { color: #e0e0e0; }
+  .legend-cb, #select-all-cb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; border: 1.5px solid #3a3a5e; border-radius: 3px; background: #0f0f1a; cursor: pointer; position: relative; flex-shrink: 0; }
+  .legend-cb:checked, #select-all-cb:checked { background: #4E79A7; border-color: #4E79A7; }
+  .legend-cb:checked::after, #select-all-cb:checked::after { content: ''; position: absolute; left: 3.5px; top: 1px; width: 4px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #select-all-cb:indeterminate { background: #4E79A7; border-color: #4E79A7; }
+  #select-all-cb:indeterminate::after { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 2px; background: #fff; border: none; transform: none; }
+</style>
+</head>
+<body>
+<div id="graph"></div>
+<div id="sidebar">
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Search nodes..." autocomplete="off">
+    <div id="search-results"></div>
+  </div>
+  <div id="info-panel">
+    <h3>Node Info</h3>
+    <div id="info-content"><span class="empty">Click a node to inspect it</span></div>
+  </div>
+  <div id="legend-wrap">
+    <h3>Communities</h3>
+    <div id="legend-controls">
+      <label><input type="checkbox" id="select-all-cb" checked onchange="toggleAllCommunities(!this.checked)">Select All</label>
+    </div>
+    <div id="legend"></div>
+  </div>
+  <div id="stats">67 nodes &middot; 8 edges &middot; 61 communities</div>
+</div>
+<script>
+const RAW_NODES = [{"id": "components_logo_logo", "label": "Logo", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Logo", "community": 20, "community_name": "Logo", "source_file": "client/src/components/Logo.jsx", "file_type": "code", "degree": 0}, {"id": "components_notificationpanel_notificationpanel", "label": "NotificationPanel", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "NotificationPanel", "community": 21, "community_name": "NotificationPanel", "source_file": "client/src/components/NotificationPanel.jsx", "file_type": "code", "degree": 0}, {"id": "components_skeleton_skeleton", "label": "Skeleton", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Skeleton", "community": 22, "community_name": "Skeleton", "source_file": "client/src/components/Skeleton.jsx", "file_type": "code", "degree": 0}, {"id": "components_skeleton_skeletoncardgrid", "label": "SkeletonCardGrid", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "SkeletonCardGrid", "community": 23, "community_name": "SkeletonCardGrid", "source_file": "client/src/components/Skeleton.jsx", "file_type": "code", "degree": 0}, {"id": "components_skeleton_skeletontable", "label": "SkeletonTable", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "SkeletonTable", "community": 26, "community_name": "SkeletonTable", "source_file": "client/src/components/Skeleton.jsx", "file_type": "code", "degree": 0}, {"id": "components_skeleton_skeletonchart", "label": "SkeletonChart", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "SkeletonChart", "community": 24, "community_name": "SkeletonChart", "source_file": "client/src/components/Skeleton.jsx", "file_type": "code", "degree": 0}, {"id": "components_skeleton_skeletonlist", "label": "SkeletonList", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "SkeletonList", "community": 25, "community_name": "SkeletonList", "source_file": "client/src/components/Skeleton.jsx", "file_type": "code", "degree": 0}, {"id": "layouts_dashboardlayout_dashboardlayout", "label": "DashboardLayout", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "DashboardLayout", "community": 35, "community_name": "DashboardLayout", "source_file": "client/src/components/layouts/DashboardLayout.jsx", "file_type": "code", "degree": 0}, {"id": "admin_coursemanagement_coursemanagement", "label": "CourseManagement", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "CourseManagement", "community": 4, "community_name": "CourseManagement", "source_file": "client/src/pages/admin/CourseManagement.jsx", "file_type": "code", "degree": 0}, {"id": "admin_dashboard_dashboard", "label": "Dashboard", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Dashboard", "community": 5, "community_name": "Dashboard", "source_file": "client/src/pages/admin/Dashboard.jsx", "file_type": "code", "degree": 0}, {"id": "admin_noticeboard_noticeboard", "label": "NoticeBoard", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "NoticeBoard", "community": 6, "community_name": "NoticeBoard", "source_file": "client/src/pages/admin/NoticeBoard.jsx", "file_type": "code", "degree": 0}, {"id": "admin_reports_reports", "label": "Reports", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Reports", "community": 7, "community_name": "Reports", "source_file": "client/src/pages/admin/Reports.jsx", "file_type": "code", "degree": 0}, {"id": "admin_studentmanagement_studentmanagement", "label": "StudentManagement", "color": {"background": "#9C755F", "border": "#9C755F", "highlight": {"background": "#ffffff", "border": "#9C755F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "StudentManagement", "community": 8, "community_name": "StudentManagement", "source_file": "client/src/pages/admin/StudentManagement.jsx", "file_type": "code", "degree": 0}, {"id": "admin_teachermanagement_teachermanagement", "label": "TeacherManagement", "color": {"background": "#BAB0AC", "border": "#BAB0AC", "highlight": {"background": "#ffffff", "border": "#BAB0AC"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "TeacherManagement", "community": 9, "community_name": "TeacherManagement", "source_file": "client/src/pages/admin/TeacherManagement.jsx", "file_type": "code", "degree": 0}, {"id": "auth_forgotpassword_forgotpassword", "label": "ForgotPassword", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ForgotPassword", "community": 11, "community_name": "ForgotPassword", "source_file": "client/src/pages/auth/ForgotPassword.jsx", "file_type": "code", "degree": 0}, {"id": "auth_login_login", "label": "Login", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Login", "community": 12, "community_name": "Login", "source_file": "client/src/pages/auth/Login.jsx", "file_type": "code", "degree": 0}, {"id": "auth_resetpassword_resetpassword", "label": "ResetPassword", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ResetPassword", "community": 13, "community_name": "ResetPassword", "source_file": "client/src/pages/auth/ResetPassword.jsx", "file_type": "code", "degree": 0}, {"id": "parent_dashboard_parentdashboard", "label": "ParentDashboard", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ParentDashboard", "community": 44, "community_name": "ParentDashboard", "source_file": "client/src/pages/parent/Dashboard.jsx", "file_type": "code", "degree": 0}, {"id": "shared_discussions_discussions", "label": "Discussions", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Discussions", "community": 46, "community_name": "Discussions", "source_file": "client/src/pages/shared/Discussions.jsx", "file_type": "code", "degree": 0}, {"id": "student_assignments_assignments", "label": "Assignments", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Assignments", "community": 47, "community_name": "Assignments", "source_file": "client/src/pages/student/Assignments.jsx", "file_type": "code", "degree": 0}, {"id": "student_attendance_attendance", "label": "Attendance", "color": {"background": "#9C755F", "border": "#9C755F", "highlight": {"background": "#ffffff", "border": "#9C755F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Attendance", "community": 48, "community_name": "Attendance", "source_file": "client/src/pages/student/Attendance.jsx", "file_type": "code", "degree": 0}, {"id": "student_dashboard_studentdashboard", "label": "StudentDashboard", "color": {"background": "#BAB0AC", "border": "#BAB0AC", "highlight": {"background": "#ffffff", "border": "#BAB0AC"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "StudentDashboard", "community": 49, "community_name": "StudentDashboard", "source_file": "client/src/pages/student/Dashboard.jsx", "file_type": "code", "degree": 0}, {"id": "student_fees_fees", "label": "Fees", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Fees", "community": 50, "community_name": "Fees", "source_file": "client/src/pages/student/Fees.jsx", "file_type": "code", "degree": 0}, {"id": "student_placements_placements", "label": "Placements", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Placements", "community": 51, "community_name": "Placements", "source_file": "client/src/pages/student/Placements.jsx", "file_type": "code", "degree": 0}, {"id": "student_timetable_timetable", "label": "Timetable", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Timetable", "community": 52, "community_name": "Timetable", "source_file": "client/src/pages/student/Timetable.jsx", "file_type": "code", "degree": 0}, {"id": "teacher_assignments_assignments", "label": "Assignments", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Assignments", "community": 53, "community_name": "Assignments", "source_file": "client/src/pages/teacher/Assignments.jsx", "file_type": "code", "degree": 0}, {"id": "teacher_attendancemark_attendancemark", "label": "AttendanceMark", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "AttendanceMark", "community": 54, "community_name": "AttendanceMark", "source_file": "client/src/pages/teacher/AttendanceMark.jsx", "file_type": "code", "degree": 0}, {"id": "teacher_attendanceqr_attendanceqr", "label": "AttendanceQR", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "AttendanceQR", "community": 55, "community_name": "AttendanceQR", "source_file": "client/src/pages/teacher/AttendanceQR.jsx", "file_type": "code", "degree": 0}, {"id": "teacher_dashboard_teacherdashboard", "label": "TeacherDashboard", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "TeacherDashboard", "community": 56, "community_name": "TeacherDashboard", "source_file": "client/src/pages/teacher/Dashboard.jsx", "file_type": "code", "degree": 0}, {"id": "teacher_marks_marks", "label": "Marks", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "Marks", "community": 57, "community_name": "Marks", "source_file": "client/src/pages/teacher/Marks.jsx", "file_type": "code", "degree": 0}, {"id": "routes_approutes_approutes", "label": "AppRoutes", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "AppRoutes", "community": 45, "community_name": "AppRoutes", "source_file": "client/src/routes/AppRoutes.jsx", "file_type": "code", "degree": 0}, {"id": "app_layout_tablayout", "label": "TabLayout", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "TabLayout", "community": 10, "community_name": "TabLayout", "source_file": "mobile/src/app/_layout.tsx", "file_type": "code", "degree": 0}, {"id": "components_animated_icon_animatedsplashoverlay", "label": "AnimatedSplashOverlay", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "AnimatedSplashOverlay", "community": 15, "community_name": "AnimatedSplashOverlay", "source_file": "mobile/src/components/animated-icon.tsx", "file_type": "code", "degree": 0}, {"id": "components_animated_icon_animatedicon", "label": "AnimatedIcon", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "AnimatedIcon", "community": 14, "community_name": "AnimatedIcon", "source_file": "mobile/src/components/animated-icon.tsx", "file_type": "code", "degree": 0}, {"id": "components_animated_icon_web_animatedsplashoverlay", "label": "AnimatedSplashOverlay", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "AnimatedSplashOverlay", "community": 17, "community_name": "AnimatedSplashOverlay", "source_file": "mobile/src/components/animated-icon.web.tsx", "file_type": "code", "degree": 0}, {"id": "components_animated_icon_web_animatedicon", "label": "AnimatedIcon", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "AnimatedIcon", "community": 16, "community_name": "AnimatedIcon", "source_file": "mobile/src/components/animated-icon.web.tsx", "file_type": "code", "degree": 0}, {"id": "components_external_link_externallink", "label": "ExternalLink", "color": {"background": "#9C755F", "border": "#9C755F", "highlight": {"background": "#ffffff", "border": "#9C755F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ExternalLink", "community": 18, "community_name": "ExternalLink", "source_file": "mobile/src/components/external-link.tsx", "file_type": "code", "degree": 0}, {"id": "components_hint_row_hintrow", "label": "HintRow", "color": {"background": "#BAB0AC", "border": "#BAB0AC", "highlight": {"background": "#ffffff", "border": "#BAB0AC"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "HintRow", "community": 19, "community_name": "HintRow", "source_file": "mobile/src/components/hint-row.tsx", "file_type": "code", "degree": 0}, {"id": "components_themed_text_themedtextprops", "label": "ThemedTextProps", "color": {"background": "#9C755F", "border": "#9C755F", "highlight": {"background": "#ffffff", "border": "#9C755F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ThemedTextProps", "community": 28, "community_name": "ThemedTextProps", "source_file": "mobile/src/components/themed-text.tsx", "file_type": "code", "degree": 0}, {"id": "components_themed_text_themedtext", "label": "ThemedText", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ThemedText", "community": 27, "community_name": "ThemedText", "source_file": "mobile/src/components/themed-text.tsx", "file_type": "code", "degree": 0}, {"id": "components_themed_view_themedviewprops", "label": "ThemedViewProps", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ThemedViewProps", "community": 30, "community_name": "ThemedViewProps", "source_file": "mobile/src/components/themed-view.tsx", "file_type": "code", "degree": 0}, {"id": "components_themed_view_themedview", "label": "ThemedView", "color": {"background": "#BAB0AC", "border": "#BAB0AC", "highlight": {"background": "#ffffff", "border": "#BAB0AC"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ThemedView", "community": 29, "community_name": "ThemedView", "source_file": "mobile/src/components/themed-view.tsx", "file_type": "code", "degree": 0}, {"id": "components_web_badge_webbadge", "label": "WebBadge", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "WebBadge", "community": 31, "community_name": "WebBadge", "source_file": "mobile/src/components/web-badge.tsx", "file_type": "code", "degree": 0}, {"id": "constants_theme_themecolor", "label": "ThemeColor", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ThemeColor", "community": 32, "community_name": "ThemeColor", "source_file": "mobile/src/constants/theme.ts", "file_type": "code", "degree": 0}, {"id": "hooks_use_color_scheme_web_usecolorscheme", "label": "useColorScheme", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "useColorScheme", "community": 33, "community_name": "useColorScheme", "source_file": "mobile/src/hooks/use-color-scheme.web.ts", "file_type": "code", "degree": 0}, {"id": "hooks_use_theme_usetheme", "label": "useTheme", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "useTheme", "community": 34, "community_name": "useTheme", "source_file": "mobile/src/hooks/use-theme.ts", "file_type": "code", "degree": 0}, {"id": "middlewares_auth_authenticate", "label": "authenticate", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "authenticate", "community": 36, "community_name": "authenticate", "source_file": "server/src/middlewares/auth.js", "file_type": "code", "degree": 0}, {"id": "middlewares_auth_authorize", "label": "authorize", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "authorize", "community": 37, "community_name": "authorize", "source_file": "server/src/middlewares/auth.js", "file_type": "code", "degree": 0}, {"id": "middlewares_error_globalerrorhandler", "label": "globalErrorHandler", "color": {"background": "#BAB0AC", "border": "#BAB0AC", "highlight": {"background": "#ffffff", "border": "#BAB0AC"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "globalErrorHandler", "community": 39, "community_name": "globalErrorHandler", "source_file": "server/src/middlewares/error.js", "file_type": "code", "degree": 0}, {"id": "middlewares_error_apierror", "label": "ApiError", "color": {"background": "#9C755F", "border": "#9C755F", "highlight": {"background": "#ffffff", "border": "#9C755F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "ApiError", "community": 38, "community_name": "ApiError", "source_file": "server/src/middlewares/error.js", "file_type": "code", "degree": 0}, {"id": "middlewares_logger_requestlogger", "label": "requestLogger", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "requestLogger", "community": 40, "community_name": "requestLogger", "source_file": "server/src/middlewares/logger.js", "file_type": "code", "degree": 0}, {"id": "middlewares_security_xsssanitizer", "label": "xssSanitizer", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "xssSanitizer", "community": 42, "community_name": "xssSanitizer", "source_file": "server/src/middlewares/security.js", "file_type": "code", "degree": 0}, {"id": "middlewares_security_csrfprotection", "label": "csrfProtection", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "csrfProtection", "community": 41, "community_name": "csrfProtection", "source_file": "server/src/middlewares/security.js", "file_type": "code", "degree": 0}, {"id": "notifications_notifications_routes_createnotification", "label": "createNotification", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "createNotification", "community": 43, "community_name": "createNotification", "source_file": "server/src/modules/notifications/notifications.routes.js", "file_type": "code", "degree": 0}, {"id": "utils_email_sendemail", "label": "sendEmail", "color": {"background": "#9C755F", "border": "#9C755F", "highlight": {"background": "#ffffff", "border": "#9C755F"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "sendEmail", "community": 58, "community_name": "sendEmail", "source_file": "server/src/utils/email.js", "file_type": "code", "degree": 0}, {"id": "utils_gemini_generateaicontent", "label": "generateAIContent", "color": {"background": "#BAB0AC", "border": "#BAB0AC", "highlight": {"background": "#ffffff", "border": "#BAB0AC"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "generateAIContent", "community": 59, "community_name": "generateAIContent", "source_file": "server/src/utils/gemini.js", "file_type": "code", "degree": 0}, {"id": "utils_push_sendpushnotification", "label": "sendPushNotification", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 10.0, "font": {"size": 0, "color": "#ffffff"}, "title": "sendPushNotification", "community": 60, "community_name": "sendPushNotification", "source_file": "server/src/utils/push.js", "file_type": "code", "degree": 0}, {"id": "mobile_readme_mobile_application", "label": "CampusFlow Mobile Application", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 40.0, "font": {"size": 12, "color": "#ffffff"}, "title": "CampusFlow Mobile Application", "community": 0, "community_name": "Mobile API Stack", "source_file": "mobile/README.md", "file_type": "document", "degree": 5}, {"id": "mobile_readme_campusflow_erp_ecosystem", "label": "CampusFlow ERP Ecosystem", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 22.0, "font": {"size": 12, "color": "#ffffff"}, "title": "CampusFlow ERP Ecosystem", "community": 1, "community_name": "ERP Product Concept", "source_file": "mobile/README.md", "file_type": "concept", "degree": 2}, {"id": "mobile_readme_expo_sdk_56", "label": "Expo SDK 56", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 22.0, "font": {"size": 12, "color": "#ffffff"}, "title": "Expo SDK 56", "community": 3, "community_name": "Expo Versioning", "source_file": "mobile/README.md", "file_type": "concept", "degree": 2}, {"id": "mobile_readme_expo_router", "label": "Expo Router", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 16.0, "font": {"size": 12, "color": "#ffffff"}, "title": "Expo Router", "community": 0, "community_name": "Mobile API Stack", "source_file": "mobile/README.md", "file_type": "concept", "degree": 1}, {"id": "mobile_readme_backend_rest_apis", "label": "Backend REST APIs", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 16.0, "font": {"size": 12, "color": "#ffffff"}, "title": "Backend REST APIs", "community": 0, "community_name": "Mobile API Stack", "source_file": "mobile/README.md", "file_type": "concept", "degree": 1}, {"id": "mobile_readme_api_first_architecture", "label": "API-First Architecture Integration", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 16.0, "font": {"size": 12, "color": "#ffffff"}, "title": "API-First Architecture Integration", "community": 0, "community_name": "Mobile API Stack", "source_file": "mobile/README.md", "file_type": "concept", "degree": 1}, {"id": "client_index_campusflow_web_app", "label": "CampusFlow Web App", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 16.0, "font": {"size": 12, "color": "#ffffff"}, "title": "CampusFlow Web App", "community": 2, "community_name": "Web Brand Entry", "source_file": "client/index.html", "file_type": "concept", "degree": 1}, {"id": "client_index_ai_powered_student_erp", "label": "AI-Powered Student ERP", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 16.0, "font": {"size": 12, "color": "#ffffff"}, "title": "AI-Powered Student ERP", "community": 1, "community_name": "ERP Product Concept", "source_file": "client/index.html", "file_type": "concept", "degree": 1}, {"id": "mobile_agents_expo_docs_v56", "label": "Expo Docs v56.0.0", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 16.0, "font": {"size": 12, "color": "#ffffff"}, "title": "Expo Docs v56.0.0", "community": 3, "community_name": "Expo Versioning", "source_file": "mobile/AGENTS.md", "file_type": "concept", "degree": 1}, {"id": "public_favicon_svg_graduation_cap_icon", "label": "Graduation Cap Icon", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 16.0, "font": {"size": 12, "color": "#ffffff"}, "title": "Graduation Cap Icon", "community": 2, "community_name": "Web Brand Entry", "source_file": "client/public/favicon.svg", "file_type": "image", "degree": 1}];
+const RAW_EDGES = [{"from": "mobile_readme_mobile_application", "to": "mobile_readme_api_first_architecture", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "mobile_readme_mobile_application", "to": "mobile_readme_backend_rest_apis", "label": "shares_data_with", "title": "shares_data_with [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "mobile_readme_mobile_application", "to": "mobile_readme_campusflow_erp_ecosystem", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "mobile_readme_mobile_application", "to": "mobile_readme_expo_router", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "mobile_readme_mobile_application", "to": "mobile_readme_expo_sdk_56", "label": "implements", "title": "implements [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "mobile_readme_campusflow_erp_ecosystem", "to": "client_index_ai_powered_student_erp", "label": "semantically_similar_to", "title": "semantically_similar_to [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "mobile_readme_expo_sdk_56", "to": "mobile_agents_expo_docs_v56", "label": "semantically_similar_to", "title": "semantically_similar_to [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}, {"from": "client_index_campusflow_web_app", "to": "public_favicon_svg_graduation_cap_icon", "label": "references", "title": "references [INFERRED]", "dashes": true, "width": 1, "color": {"opacity": 0.35}, "confidence": "INFERRED"}];
+const LEGEND = [{"cid": 0, "color": "#4E79A7", "label": "Mobile API Stack", "count": 4}, {"cid": 1, "color": "#F28E2B", "label": "ERP Product Concept", "count": 2}, {"cid": 2, "color": "#E15759", "label": "Web Brand Entry", "count": 2}, {"cid": 3, "color": "#76B7B2", "label": "Expo Versioning", "count": 2}, {"cid": 4, "color": "#59A14F", "label": "CourseManagement", "count": 1}, {"cid": 5, "color": "#EDC948", "label": "Dashboard", "count": 1}, {"cid": 6, "color": "#B07AA1", "label": "NoticeBoard", "count": 1}, {"cid": 7, "color": "#FF9DA7", "label": "Reports", "count": 1}, {"cid": 8, "color": "#9C755F", "label": "StudentManagement", "count": 1}, {"cid": 9, "color": "#BAB0AC", "label": "TeacherManagement", "count": 1}, {"cid": 10, "color": "#4E79A7", "label": "TabLayout", "count": 1}, {"cid": 11, "color": "#F28E2B", "label": "ForgotPassword", "count": 1}, {"cid": 12, "color": "#E15759", "label": "Login", "count": 1}, {"cid": 13, "color": "#76B7B2", "label": "ResetPassword", "count": 1}, {"cid": 14, "color": "#59A14F", "label": "AnimatedIcon", "count": 1}, {"cid": 15, "color": "#EDC948", "label": "AnimatedSplashOverlay", "count": 1}, {"cid": 16, "color": "#B07AA1", "label": "AnimatedIcon", "count": 1}, {"cid": 17, "color": "#FF9DA7", "label": "AnimatedSplashOverlay", "count": 1}, {"cid": 18, "color": "#9C755F", "label": "ExternalLink", "count": 1}, {"cid": 19, "color": "#BAB0AC", "label": "HintRow", "count": 1}, {"cid": 20, "color": "#4E79A7", "label": "Logo", "count": 1}, {"cid": 21, "color": "#F28E2B", "label": "NotificationPanel", "count": 1}, {"cid": 22, "color": "#E15759", "label": "Skeleton", "count": 1}, {"cid": 23, "color": "#76B7B2", "label": "SkeletonCardGrid", "count": 1}, {"cid": 24, "color": "#59A14F", "label": "SkeletonChart", "count": 1}, {"cid": 25, "color": "#EDC948", "label": "SkeletonList", "count": 1}, {"cid": 26, "color": "#B07AA1", "label": "SkeletonTable", "count": 1}, {"cid": 27, "color": "#FF9DA7", "label": "ThemedText", "count": 1}, {"cid": 28, "color": "#9C755F", "label": "ThemedTextProps", "count": 1}, {"cid": 29, "color": "#BAB0AC", "label": "ThemedView", "count": 1}, {"cid": 30, "color": "#4E79A7", "label": "ThemedViewProps", "count": 1}, {"cid": 31, "color": "#F28E2B", "label": "WebBadge", "count": 1}, {"cid": 32, "color": "#E15759", "label": "ThemeColor", "count": 1}, {"cid": 33, "color": "#76B7B2", "label": "useColorScheme", "count": 1}, {"cid": 34, "color": "#59A14F", "label": "useTheme", "count": 1}, {"cid": 35, "color": "#EDC948", "label": "DashboardLayout", "count": 1}, {"cid": 36, "color": "#B07AA1", "label": "authenticate", "count": 1}, {"cid": 37, "color": "#FF9DA7", "label": "authorize", "count": 1}, {"cid": 38, "color": "#9C755F", "label": "ApiError", "count": 1}, {"cid": 39, "color": "#BAB0AC", "label": "globalErrorHandler", "count": 1}, {"cid": 40, "color": "#4E79A7", "label": "requestLogger", "count": 1}, {"cid": 41, "color": "#F28E2B", "label": "csrfProtection", "count": 1}, {"cid": 42, "color": "#E15759", "label": "xssSanitizer", "count": 1}, {"cid": 43, "color": "#76B7B2", "label": "createNotification", "count": 1}, {"cid": 44, "color": "#59A14F", "label": "ParentDashboard", "count": 1}, {"cid": 45, "color": "#EDC948", "label": "AppRoutes", "count": 1}, {"cid": 46, "color": "#B07AA1", "label": "Discussions", "count": 1}, {"cid": 47, "color": "#FF9DA7", "label": "Assignments", "count": 1}, {"cid": 48, "color": "#9C755F", "label": "Attendance", "count": 1}, {"cid": 49, "color": "#BAB0AC", "label": "StudentDashboard", "count": 1}, {"cid": 50, "color": "#4E79A7", "label": "Fees", "count": 1}, {"cid": 51, "color": "#F28E2B", "label": "Placements", "count": 1}, {"cid": 52, "color": "#E15759", "label": "Timetable", "count": 1}, {"cid": 53, "color": "#76B7B2", "label": "Assignments", "count": 1}, {"cid": 54, "color": "#59A14F", "label": "AttendanceMark", "count": 1}, {"cid": 55, "color": "#EDC948", "label": "AttendanceQR", "count": 1}, {"cid": 56, "color": "#B07AA1", "label": "TeacherDashboard", "count": 1}, {"cid": 57, "color": "#FF9DA7", "label": "Marks", "count": 1}, {"cid": 58, "color": "#9C755F", "label": "sendEmail", "count": 1}, {"cid": 59, "color": "#BAB0AC", "label": "generateAIContent", "count": 1}, {"cid": 60, "color": "#4E79A7", "label": "sendPushNotification", "count": 1}];
+
+// HTML-escape helper — prevents XSS when injecting graph data into innerHTML
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Build vis datasets
+const nodesDS = new vis.DataSet(RAW_NODES.map(n => ({
+  id: n.id, label: n.label, color: n.color, size: n.size,
+  font: n.font, title: n.title,
+  _community: n.community, _community_name: n.community_name,
+  _source_file: n.source_file, _file_type: n.file_type, _degree: n.degree,
+})));
+
+const edgesDS = new vis.DataSet(RAW_EDGES.map((e, i) => ({
+  id: i, from: e.from, to: e.to,
+  label: '',
+  title: e.title,
+  dashes: e.dashes,
+  width: e.width,
+  color: e.color,
+  arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+})));
+
+const container = document.getElementById('graph');
+const network = new vis.Network(container, { nodes: nodesDS, edges: edgesDS }, {
+  physics: {
+    enabled: true,
+    solver: 'forceAtlas2Based',
+    forceAtlas2Based: {
+      gravitationalConstant: -60,
+      centralGravity: 0.005,
+      springLength: 120,
+      springConstant: 0.08,
+      damping: 0.4,
+      avoidOverlap: 0.8,
+    },
+    stabilization: { iterations: 200, fit: true },
+  },
+  interaction: {
+    hover: true,
+    tooltipDelay: 100,
+    hideEdgesOnDrag: true,
+    navigationButtons: false,
+    keyboard: false,
+  },
+  nodes: { shape: 'dot', borderWidth: 1.5 },
+  edges: { smooth: { type: 'continuous', roundness: 0.2 }, selectionWidth: 3 },
+});
+
+network.once('stabilizationIterationsDone', () => {
+  network.setOptions({ physics: { enabled: false } });
+});
+
+function showInfo(nodeId) {
+  const n = nodesDS.get(nodeId);
+  if (!n) return;
+  const neighborIds = network.getConnectedNodes(nodeId);
+  const neighborItems = neighborIds.map(nid => {
+    const nb = nodesDS.get(nid);
+    const color = nb ? nb.color.background : '#555';
+    return `<span class="neighbor-link" style="border-left-color:${esc(color)}" onclick="focusNode(${JSON.stringify(nid)})">${esc(nb ? nb.label : nid)}</span>`;
+  }).join('');
+  document.getElementById('info-content').innerHTML = `
+    <div class="field"><b>${esc(n.label)}</b></div>
+    <div class="field">Type: ${esc(n._file_type || 'unknown')}</div>
+    <div class="field">Community: ${esc(n._community_name)}</div>
+    <div class="field">Source: ${esc(n._source_file || '-')}</div>
+    <div class="field">Degree: ${n._degree}</div>
+    ${neighborIds.length ? `<div class="field" style="margin-top:8px;color:#aaa;font-size:11px">Neighbors (${neighborIds.length})</div><div id="neighbors-list">${neighborItems}</div>` : ''}
+  `;
+}
+
+function focusNode(nodeId) {
+  network.focus(nodeId, { scale: 1.4, animation: true });
+  network.selectNodes([nodeId]);
+  showInfo(nodeId);
+}
+
+// Track hovered node — hover detection is more reliable than click params
+let hoveredNodeId = null;
+network.on('hoverNode', params => {
+  hoveredNodeId = params.node;
+  container.style.cursor = 'pointer';
+});
+network.on('blurNode', () => {
+  hoveredNodeId = null;
+  container.style.cursor = 'default';
+});
+container.addEventListener('click', () => {
+  if (hoveredNodeId !== null) {
+    showInfo(hoveredNodeId);
+    network.selectNodes([hoveredNodeId]);
+  }
+});
+network.on('click', params => {
+  if (params.nodes.length > 0) {
+    showInfo(params.nodes[0]);
+  } else if (hoveredNodeId === null) {
+    document.getElementById('info-content').innerHTML = '<span class="empty">Click a node to inspect it</span>';
+  }
+});
+
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('search-results');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  searchResults.innerHTML = '';
+  if (!q) { searchResults.style.display = 'none'; return; }
+  const matches = RAW_NODES.filter(n => n.label.toLowerCase().includes(q)).slice(0, 20);
+  if (!matches.length) { searchResults.style.display = 'none'; return; }
+  searchResults.style.display = 'block';
+  matches.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'search-item';
+    el.textContent = n.label;
+    el.style.borderLeft = `3px solid ${n.color.background}`;
+    el.style.paddingLeft = '8px';
+    el.onclick = () => {
+      network.focus(n.id, { scale: 1.5, animation: true });
+      network.selectNodes([n.id]);
+      showInfo(n.id);
+      searchResults.style.display = 'none';
+      searchInput.value = '';
+    };
+    searchResults.appendChild(el);
+  });
+});
+document.addEventListener('click', e => {
+  if (!searchResults.contains(e.target) && e.target !== searchInput)
+    searchResults.style.display = 'none';
+});
+
+const hiddenCommunities = new Set();
+
+const selectAllCb = document.getElementById('select-all-cb');
+
+function updateSelectAllState() {
+  const total = LEGEND.length;
+  const hidden = hiddenCommunities.size;
+  selectAllCb.checked = hidden === 0;
+  selectAllCb.indeterminate = hidden > 0 && hidden < total;
+}
+
+function toggleAllCommunities(hide) {
+  document.querySelectorAll('.legend-item').forEach(item => {
+    hide ? item.classList.add('dimmed') : item.classList.remove('dimmed');
+  });
+  document.querySelectorAll('.legend-cb').forEach(cb => {
+    cb.checked = !hide;
+  });
+  LEGEND.forEach(c => {
+    if (hide) hiddenCommunities.add(c.cid); else hiddenCommunities.delete(c.cid);
+  });
+  const updates = RAW_NODES.map(n => ({ id: n.id, hidden: hide }));
+  nodesDS.update(updates);
+  updateSelectAllState();
+}
+
+const legendEl = document.getElementById('legend');
+LEGEND.forEach(c => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.className = 'legend-cb';
+  cb.checked = true;
+  cb.addEventListener('change', (e) => {
+    e.stopPropagation();
+    if (cb.checked) {
+      hiddenCommunities.delete(c.cid);
+      item.classList.remove('dimmed');
+    } else {
+      hiddenCommunities.add(c.cid);
+      item.classList.add('dimmed');
+    }
+    const updates = RAW_NODES
+      .filter(n => n.community === c.cid)
+      .map(n => ({ id: n.id, hidden: !cb.checked }));
+    nodesDS.update(updates);
+    updateSelectAllState();
+  });
+  item.innerHTML = `<div class="legend-dot" style="background:${c.color}"></div>
+    <span class="legend-label">${c.label}</span>
+    <span class="legend-count">${c.count}</span>`;
+  item.prepend(cb);
+  item.onclick = (e) => {
+    if (e.target === cb) return;
+    cb.checked = !cb.checked;
+    cb.dispatchEvent(new Event('change'));
+  };
+  legendEl.appendChild(item);
+});
+</script>
+<script>
+// Render hyperedges as shaded regions
+const hyperedges = [{"id": "shared_backend_erp_experience", "label": "Shared Backend ERP Experience", "nodes": ["client_index_ai_powered_student_erp", "mobile_readme_backend_rest_apis", "mobile_readme_api_first_architecture", "mobile_readme_campusflow_erp_ecosystem"], "relation": "form", "confidence": "INFERRED", "confidence_score": 0.85, "source_file": "mobile/README.md"}];
+// afterDrawing passes ctx already transformed to network coordinate space.
+// Draw node positions raw — no manual pan/zoom/DPR math needed.
+network.on('afterDrawing', function(ctx) {
+    hyperedges.forEach(h => {
+        const positions = h.nodes
+            .map(nid => network.getPositions([nid])[nid])
+            .filter(p => p !== undefined);
+        if (positions.length < 2) return;
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = '#6366f1';
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        // Centroid and expanded hull in network coordinates
+        const cx = positions.reduce((s, p) => s + p.x, 0) / positions.length;
+        const cy = positions.reduce((s, p) => s + p.y, 0) / positions.length;
+        const expanded = positions.map(p => ({
+            x: cx + (p.x - cx) * 1.15,
+            y: cy + (p.y - cy) * 1.15
+        }));
+        ctx.moveTo(expanded[0].x, expanded[0].y);
+        expanded.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.4;
+        ctx.stroke();
+        // Label
+        ctx.globalAlpha = 0.8;
+        ctx.fillStyle = '#4f46e5';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(h.label, cx, cy - 5);
+        ctx.restore();
+    });
+});
+</script>
+</body>
+</html>

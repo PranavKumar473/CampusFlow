@@ -1,0 +1,823 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "hyperedges": [
+      {
+        "id": "shared_backend_erp_experience",
+        "label": "Shared Backend ERP Experience",
+        "nodes": [
+          "client_index_ai_powered_student_erp",
+          "mobile_readme_backend_rest_apis",
+          "mobile_readme_api_first_architecture",
+          "mobile_readme_campusflow_erp_ecosystem"
+        ],
+        "relation": "form",
+        "confidence": "INFERRED",
+        "confidence_score": 0.85,
+        "source_file": "mobile/README.md"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "label": "Logo",
+      "file_type": "code",
+      "source_file": "client/src/components/Logo.jsx",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "components_logo_logo",
+      "community": 20,
+      "norm_label": "logo"
+    },
+    {
+      "label": "NotificationPanel",
+      "file_type": "code",
+      "source_file": "client/src/components/NotificationPanel.jsx",
+      "source_location": "L42",
+      "_origin": "ast",
+      "id": "components_notificationpanel_notificationpanel",
+      "community": 21,
+      "norm_label": "notificationpanel"
+    },
+    {
+      "label": "Skeleton",
+      "file_type": "code",
+      "source_file": "client/src/components/Skeleton.jsx",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "components_skeleton_skeleton",
+      "community": 22,
+      "norm_label": "skeleton"
+    },
+    {
+      "label": "SkeletonCardGrid",
+      "file_type": "code",
+      "source_file": "client/src/components/Skeleton.jsx",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "components_skeleton_skeletoncardgrid",
+      "community": 23,
+      "norm_label": "skeletoncardgrid"
+    },
+    {
+      "label": "SkeletonTable",
+      "file_type": "code",
+      "source_file": "client/src/components/Skeleton.jsx",
+      "source_location": "L35",
+      "_origin": "ast",
+      "id": "components_skeleton_skeletontable",
+      "community": 26,
+      "norm_label": "skeletontable"
+    },
+    {
+      "label": "SkeletonChart",
+      "file_type": "code",
+      "source_file": "client/src/components/Skeleton.jsx",
+      "source_location": "L67",
+      "_origin": "ast",
+      "id": "components_skeleton_skeletonchart",
+      "community": 24,
+      "norm_label": "skeletonchart"
+    },
+    {
+      "label": "SkeletonList",
+      "file_type": "code",
+      "source_file": "client/src/components/Skeleton.jsx",
+      "source_location": "L87",
+      "_origin": "ast",
+      "id": "components_skeleton_skeletonlist",
+      "community": 25,
+      "norm_label": "skeletonlist"
+    },
+    {
+      "label": "DashboardLayout",
+      "file_type": "code",
+      "source_file": "client/src/components/layouts/DashboardLayout.jsx",
+      "source_location": "L41",
+      "_origin": "ast",
+      "id": "layouts_dashboardlayout_dashboardlayout",
+      "community": 35,
+      "norm_label": "dashboardlayout"
+    },
+    {
+      "label": "CourseManagement",
+      "file_type": "code",
+      "source_file": "client/src/pages/admin/CourseManagement.jsx",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "admin_coursemanagement_coursemanagement",
+      "community": 4,
+      "norm_label": "coursemanagement"
+    },
+    {
+      "label": "Dashboard",
+      "file_type": "code",
+      "source_file": "client/src/pages/admin/Dashboard.jsx",
+      "source_location": "L36",
+      "_origin": "ast",
+      "id": "admin_dashboard_dashboard",
+      "community": 5,
+      "norm_label": "dashboard"
+    },
+    {
+      "label": "NoticeBoard",
+      "file_type": "code",
+      "source_file": "client/src/pages/admin/NoticeBoard.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "admin_noticeboard_noticeboard",
+      "community": 6,
+      "norm_label": "noticeboard"
+    },
+    {
+      "label": "Reports",
+      "file_type": "code",
+      "source_file": "client/src/pages/admin/Reports.jsx",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "admin_reports_reports",
+      "community": 7,
+      "norm_label": "reports"
+    },
+    {
+      "label": "StudentManagement",
+      "file_type": "code",
+      "source_file": "client/src/pages/admin/StudentManagement.jsx",
+      "source_location": "L37",
+      "_origin": "ast",
+      "id": "admin_studentmanagement_studentmanagement",
+      "community": 8,
+      "norm_label": "studentmanagement"
+    },
+    {
+      "label": "TeacherManagement",
+      "file_type": "code",
+      "source_file": "client/src/pages/admin/TeacherManagement.jsx",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "admin_teachermanagement_teachermanagement",
+      "community": 9,
+      "norm_label": "teachermanagement"
+    },
+    {
+      "label": "ForgotPassword",
+      "file_type": "code",
+      "source_file": "client/src/pages/auth/ForgotPassword.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "auth_forgotpassword_forgotpassword",
+      "community": 11,
+      "norm_label": "forgotpassword"
+    },
+    {
+      "label": "Login",
+      "file_type": "code",
+      "source_file": "client/src/pages/auth/Login.jsx",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "auth_login_login",
+      "community": 12,
+      "norm_label": "login"
+    },
+    {
+      "label": "ResetPassword",
+      "file_type": "code",
+      "source_file": "client/src/pages/auth/ResetPassword.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "auth_resetpassword_resetpassword",
+      "community": 13,
+      "norm_label": "resetpassword"
+    },
+    {
+      "label": "ParentDashboard",
+      "file_type": "code",
+      "source_file": "client/src/pages/parent/Dashboard.jsx",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "parent_dashboard_parentdashboard",
+      "community": 44,
+      "norm_label": "parentdashboard"
+    },
+    {
+      "label": "Discussions",
+      "file_type": "code",
+      "source_file": "client/src/pages/shared/Discussions.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "shared_discussions_discussions",
+      "community": 46,
+      "norm_label": "discussions"
+    },
+    {
+      "label": "Assignments",
+      "file_type": "code",
+      "source_file": "client/src/pages/student/Assignments.jsx",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "student_assignments_assignments",
+      "community": 47,
+      "norm_label": "assignments"
+    },
+    {
+      "label": "Attendance",
+      "file_type": "code",
+      "source_file": "client/src/pages/student/Attendance.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "student_attendance_attendance",
+      "community": 48,
+      "norm_label": "attendance"
+    },
+    {
+      "label": "StudentDashboard",
+      "file_type": "code",
+      "source_file": "client/src/pages/student/Dashboard.jsx",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "student_dashboard_studentdashboard",
+      "community": 49,
+      "norm_label": "studentdashboard"
+    },
+    {
+      "label": "Fees",
+      "file_type": "code",
+      "source_file": "client/src/pages/student/Fees.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "student_fees_fees",
+      "community": 50,
+      "norm_label": "fees"
+    },
+    {
+      "label": "Placements",
+      "file_type": "code",
+      "source_file": "client/src/pages/student/Placements.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "student_placements_placements",
+      "community": 51,
+      "norm_label": "placements"
+    },
+    {
+      "label": "Timetable",
+      "file_type": "code",
+      "source_file": "client/src/pages/student/Timetable.jsx",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "student_timetable_timetable",
+      "community": 52,
+      "norm_label": "timetable"
+    },
+    {
+      "label": "Assignments",
+      "file_type": "code",
+      "source_file": "client/src/pages/teacher/Assignments.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "teacher_assignments_assignments",
+      "community": 53,
+      "norm_label": "assignments"
+    },
+    {
+      "label": "AttendanceMark",
+      "file_type": "code",
+      "source_file": "client/src/pages/teacher/AttendanceMark.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "teacher_attendancemark_attendancemark",
+      "community": 54,
+      "norm_label": "attendancemark"
+    },
+    {
+      "label": "AttendanceQR",
+      "file_type": "code",
+      "source_file": "client/src/pages/teacher/AttendanceQR.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "teacher_attendanceqr_attendanceqr",
+      "community": 55,
+      "norm_label": "attendanceqr"
+    },
+    {
+      "label": "TeacherDashboard",
+      "file_type": "code",
+      "source_file": "client/src/pages/teacher/Dashboard.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "teacher_dashboard_teacherdashboard",
+      "community": 56,
+      "norm_label": "teacherdashboard"
+    },
+    {
+      "label": "Marks",
+      "file_type": "code",
+      "source_file": "client/src/pages/teacher/Marks.jsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "teacher_marks_marks",
+      "community": 57,
+      "norm_label": "marks"
+    },
+    {
+      "label": "AppRoutes",
+      "file_type": "code",
+      "source_file": "client/src/routes/AppRoutes.jsx",
+      "source_location": "L102",
+      "_origin": "ast",
+      "id": "routes_approutes_approutes",
+      "community": 45,
+      "norm_label": "approutes"
+    },
+    {
+      "label": "TabLayout",
+      "file_type": "code",
+      "source_file": "mobile/src/app/_layout.tsx",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "app_layout_tablayout",
+      "community": 10,
+      "norm_label": "tablayout"
+    },
+    {
+      "label": "AnimatedSplashOverlay",
+      "file_type": "code",
+      "source_file": "mobile/src/components/animated-icon.tsx",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "components_animated_icon_animatedsplashoverlay",
+      "community": 15,
+      "norm_label": "animatedsplashoverlay"
+    },
+    {
+      "label": "AnimatedIcon",
+      "file_type": "code",
+      "source_file": "mobile/src/components/animated-icon.tsx",
+      "source_location": "L83",
+      "_origin": "ast",
+      "id": "components_animated_icon_animatedicon",
+      "community": 14,
+      "norm_label": "animatedicon"
+    },
+    {
+      "label": "AnimatedSplashOverlay",
+      "file_type": "code",
+      "source_file": "mobile/src/components/animated-icon.web.tsx",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "components_animated_icon_web_animatedsplashoverlay",
+      "community": 17,
+      "norm_label": "animatedsplashoverlay"
+    },
+    {
+      "label": "AnimatedIcon",
+      "file_type": "code",
+      "source_file": "mobile/src/components/animated-icon.web.tsx",
+      "source_location": "L57",
+      "_origin": "ast",
+      "id": "components_animated_icon_web_animatedicon",
+      "community": 16,
+      "norm_label": "animatedicon"
+    },
+    {
+      "label": "ExternalLink",
+      "file_type": "code",
+      "source_file": "mobile/src/components/external-link.tsx",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "components_external_link_externallink",
+      "community": 18,
+      "norm_label": "externallink"
+    },
+    {
+      "label": "HintRow",
+      "file_type": "code",
+      "source_file": "mobile/src/components/hint-row.tsx",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "components_hint_row_hintrow",
+      "community": 19,
+      "norm_label": "hintrow"
+    },
+    {
+      "label": "ThemedTextProps",
+      "file_type": "code",
+      "source_file": "mobile/src/components/themed-text.tsx",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "components_themed_text_themedtextprops",
+      "community": 28,
+      "norm_label": "themedtextprops"
+    },
+    {
+      "label": "ThemedText",
+      "file_type": "code",
+      "source_file": "mobile/src/components/themed-text.tsx",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "components_themed_text_themedtext",
+      "community": 27,
+      "norm_label": "themedtext"
+    },
+    {
+      "label": "ThemedViewProps",
+      "file_type": "code",
+      "source_file": "mobile/src/components/themed-view.tsx",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "components_themed_view_themedviewprops",
+      "community": 30,
+      "norm_label": "themedviewprops"
+    },
+    {
+      "label": "ThemedView",
+      "file_type": "code",
+      "source_file": "mobile/src/components/themed-view.tsx",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "components_themed_view_themedview",
+      "community": 29,
+      "norm_label": "themedview"
+    },
+    {
+      "label": "WebBadge",
+      "file_type": "code",
+      "source_file": "mobile/src/components/web-badge.tsx",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "components_web_badge_webbadge",
+      "community": 31,
+      "norm_label": "webbadge"
+    },
+    {
+      "label": "ThemeColor",
+      "file_type": "code",
+      "source_file": "mobile/src/constants/theme.ts",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "constants_theme_themecolor",
+      "community": 32,
+      "norm_label": "themecolor"
+    },
+    {
+      "label": "useColorScheme",
+      "file_type": "code",
+      "source_file": "mobile/src/hooks/use-color-scheme.web.ts",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "hooks_use_color_scheme_web_usecolorscheme",
+      "community": 33,
+      "norm_label": "usecolorscheme"
+    },
+    {
+      "label": "useTheme",
+      "file_type": "code",
+      "source_file": "mobile/src/hooks/use-theme.ts",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "hooks_use_theme_usetheme",
+      "community": 34,
+      "norm_label": "usetheme"
+    },
+    {
+      "label": "authenticate",
+      "file_type": "code",
+      "source_file": "server/src/middlewares/auth.js",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "middlewares_auth_authenticate",
+      "community": 36,
+      "norm_label": "authenticate"
+    },
+    {
+      "label": "authorize",
+      "file_type": "code",
+      "source_file": "server/src/middlewares/auth.js",
+      "source_location": "L71",
+      "_origin": "ast",
+      "id": "middlewares_auth_authorize",
+      "community": 37,
+      "norm_label": "authorize"
+    },
+    {
+      "label": "globalErrorHandler",
+      "file_type": "code",
+      "source_file": "server/src/middlewares/error.js",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "middlewares_error_globalerrorhandler",
+      "community": 39,
+      "norm_label": "globalerrorhandler"
+    },
+    {
+      "label": "ApiError",
+      "file_type": "code",
+      "source_file": "server/src/middlewares/error.js",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "middlewares_error_apierror",
+      "community": 38,
+      "norm_label": "apierror"
+    },
+    {
+      "label": "requestLogger",
+      "file_type": "code",
+      "source_file": "server/src/middlewares/logger.js",
+      "source_location": "L3",
+      "_origin": "ast",
+      "id": "middlewares_logger_requestlogger",
+      "community": 40,
+      "norm_label": "requestlogger"
+    },
+    {
+      "label": "xssSanitizer",
+      "file_type": "code",
+      "source_file": "server/src/middlewares/security.js",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "middlewares_security_xsssanitizer",
+      "community": 42,
+      "norm_label": "xsssanitizer"
+    },
+    {
+      "label": "csrfProtection",
+      "file_type": "code",
+      "source_file": "server/src/middlewares/security.js",
+      "source_location": "L81",
+      "_origin": "ast",
+      "id": "middlewares_security_csrfprotection",
+      "community": 41,
+      "norm_label": "csrfprotection"
+    },
+    {
+      "label": "createNotification",
+      "file_type": "code",
+      "source_file": "server/src/modules/notifications/notifications.routes.js",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "notifications_notifications_routes_createnotification",
+      "community": 43,
+      "norm_label": "createnotification"
+    },
+    {
+      "label": "sendEmail",
+      "file_type": "code",
+      "source_file": "server/src/utils/email.js",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "utils_email_sendemail",
+      "community": 58,
+      "norm_label": "sendemail"
+    },
+    {
+      "label": "generateAIContent",
+      "file_type": "code",
+      "source_file": "server/src/utils/gemini.js",
+      "source_location": "L6",
+      "_origin": "ast",
+      "id": "utils_gemini_generateaicontent",
+      "community": 59,
+      "norm_label": "generateaicontent"
+    },
+    {
+      "label": "sendPushNotification",
+      "file_type": "code",
+      "source_file": "server/src/utils/push.js",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "utils_push_sendpushnotification",
+      "community": 60,
+      "norm_label": "sendpushnotification"
+    },
+    {
+      "label": "CampusFlow Mobile Application",
+      "file_type": "document",
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "mobile_readme_mobile_application",
+      "community": 0,
+      "norm_label": "campusflow mobile application"
+    },
+    {
+      "label": "CampusFlow ERP Ecosystem",
+      "file_type": "concept",
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "mobile_readme_campusflow_erp_ecosystem",
+      "community": 1,
+      "norm_label": "campusflow erp ecosystem"
+    },
+    {
+      "label": "Expo SDK 56",
+      "file_type": "concept",
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "mobile_readme_expo_sdk_56",
+      "community": 3,
+      "norm_label": "expo sdk 56"
+    },
+    {
+      "label": "Expo Router",
+      "file_type": "concept",
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "mobile_readme_expo_router",
+      "community": 0,
+      "norm_label": "expo router"
+    },
+    {
+      "label": "Backend REST APIs",
+      "file_type": "concept",
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "mobile_readme_backend_rest_apis",
+      "community": 0,
+      "norm_label": "backend rest apis"
+    },
+    {
+      "label": "API-First Architecture Integration",
+      "file_type": "concept",
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "mobile_readme_api_first_architecture",
+      "community": 0,
+      "norm_label": "api-first architecture integration"
+    },
+    {
+      "label": "CampusFlow Web App",
+      "file_type": "concept",
+      "source_file": "client/index.html",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "client_index_campusflow_web_app",
+      "community": 2,
+      "norm_label": "campusflow web app"
+    },
+    {
+      "label": "AI-Powered Student ERP",
+      "file_type": "concept",
+      "source_file": "client/index.html",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "client_index_ai_powered_student_erp",
+      "community": 1,
+      "norm_label": "ai-powered student erp"
+    },
+    {
+      "label": "Expo Docs v56.0.0",
+      "file_type": "concept",
+      "source_file": "mobile/AGENTS.md",
+      "source_location": null,
+      "source_url": "https://docs.expo.dev/versions/v56.0.0/",
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "mobile_agents_expo_docs_v56",
+      "community": 3,
+      "norm_label": "expo docs v56.0.0"
+    },
+    {
+      "label": "Graduation Cap Icon",
+      "file_type": "image",
+      "source_file": "client/public/favicon.svg",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "public_favicon_svg_graduation_cap_icon",
+      "community": 2,
+      "norm_label": "graduation cap icon"
+    }
+  ],
+  "links": [
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "mobile_readme_mobile_application",
+      "target": "mobile_readme_api_first_architecture"
+    },
+    {
+      "relation": "shares_data_with",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "mobile_readme_mobile_application",
+      "target": "mobile_readme_backend_rest_apis"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "mobile_readme_mobile_application",
+      "target": "mobile_readme_campusflow_erp_ecosystem"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "mobile_readme_mobile_application",
+      "target": "mobile_readme_expo_router"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "mobile_readme_mobile_application",
+      "target": "mobile_readme_expo_sdk_56"
+    },
+    {
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "client/index.html",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "client_index_ai_powered_student_erp",
+      "target": "mobile_readme_campusflow_erp_ecosystem"
+    },
+    {
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "mobile/README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "mobile_readme_expo_sdk_56",
+      "target": "mobile_agents_expo_docs_v56"
+    },
+    {
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "client/index.html",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "client_index_campusflow_web_app",
+      "target": "public_favicon_svg_graduation_cap_icon"
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "shared_backend_erp_experience",
+      "label": "Shared Backend ERP Experience",
+      "nodes": [
+        "client_index_ai_powered_student_erp",
+        "mobile_readme_backend_rest_apis",
+        "mobile_readme_api_first_architecture",
+        "mobile_readme_campusflow_erp_ecosystem"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "mobile/README.md"
+    }
+  ],
+  "built_at_commit": "9eeb6b471b6c5750440a4659947985446fe8d935"
+}

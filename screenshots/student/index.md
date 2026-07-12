@@ -1,0 +1,11 @@
+- student/00_dashboard.png - student: post-login dashboard
+- student/01_dashboard.png - Dashboard: default state
+- student/02_timetable.png - Timetable: default state
+- student/03_attendance.png - Attendance: default state
+- student/04_assignments.png - Assignments: default state
+- student/05_fees-invoices.png - Fees & Invoices: default state
+- student/06_placements.png - Placements: default state
+- student/07_discussions.png - Discussions: default state
+- student/08_announcements.png - Announcements: default state
+- student/09_global_notifications.png - student: opened Notifications
+- student/10_global_ai-chat-panel.png - student: opened AI Chat Panel

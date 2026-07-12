@@ -19,15 +19,18 @@ export async function authenticate(req, res, next) {
       where: { id: decoded.userId, deletedAt: null },
       include: {
         adminProfile: true,
-        teacherProfile: true,
+        teacherProfile: {
+          include: {
+            department: true,
+            teacherSubjects: { include: { subject: true } },
+            counsellorStudents: { include: { student: true } },
+          },
+        },
         studentProfile: {
           include: {
             department: true,
-          },
-        },
-        parentProfile: {
-          include: {
-            students: true,
+            electiveEnrollments: { include: { subject: true } },
+            counsellorAssignment: { include: { teacher: true } },
           },
         },
       },

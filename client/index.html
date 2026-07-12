@@ -18,10 +18,22 @@
     <meta property="og:description" content="AI-Powered enterprise-grade Student Management System and University ERP." />
     <meta property="og:type" content="website" />
 
+    <!-- PWA Web App Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
     <title>CampusFlow - AI-Powered Student ERP</title>
   </head>
   <body class="dark bg-[#020617]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((reg) => console.log('ServiceWorker registration successful with scope: ', reg.scope))
+            .catch((err) => console.log('ServiceWorker registration failed: ', err));
+        });
+      }
+    </script>
   </body>
 </html>

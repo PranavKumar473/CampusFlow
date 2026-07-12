@@ -16,21 +16,15 @@ router.get('/', authenticate, async (req, res, next) => {
       if (req.user.role === 'STUDENT' && req.user.studentProfile.id !== studentId) {
         return res.status(403).json({ success: false, message: 'Forbidden' });
       }
-      if (req.user.role === 'PARENT' && !req.user.parentProfile.students.some(s => s.id === studentId)) {
-        return res.status(403).json({ success: false, message: 'Forbidden' });
-      }
       where.studentId = studentId;
     } else if (req.user.role === 'STUDENT') {
       where.studentId = req.user.studentProfile.id;
-    } else if (req.user.role === 'PARENT') {
-      const studentIds = req.user.parentProfile.students.map(s => s.id);
-      where.studentId = { in: studentIds };
     }
 
     const fees = await prisma.fee.findMany({
       where,
       include: {
-        student: { select: { name: true, rollNumber: true } }
+        student: { select: { name: true, usn: true } }
       },
       orderBy: { dueDate: 'asc' }
     });

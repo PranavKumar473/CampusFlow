@@ -127,7 +127,7 @@ router.get('/submissions/:assignmentId', authenticate, authorize('TEACHER', 'ADM
     const submissions = await prisma.assignmentSubmission.findMany({
       where: { assignmentId },
       include: {
-        student: { select: { id: true, name: true, rollNumber: true } }
+        student: { select: { id: true, name: true, usn: true } }
       },
       orderBy: { submittedAt: 'desc' }
     });

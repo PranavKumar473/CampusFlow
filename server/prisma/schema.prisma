@@ -7,6 +7,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ─── Core User ───────────────────────────────────────────────
+
 model User {
   id                 String              @id @default(uuid())
   email              String              @unique
@@ -24,12 +26,16 @@ model User {
   discussionMessages DiscussionMessage[]
   notifications      Notification[]
   postedNotices      Notice[]
-  parentProfile      Parent?
   studentProfile     Student?
   teacherProfile     Teacher?
+  groupMemberships   GroupMember[]
+  messageDeletions   MessageDeletion[]
+  postedPlacements   Placement[]
 
   @@index([email])
 }
+
+// ─── Role Profiles ───────────────────────────────────────────
 
 model Admin {
   id           String   @id @default(uuid())
@@ -43,67 +49,59 @@ model Admin {
 }
 
 model Teacher {
-  id               String          @id @default(uuid())
-  userId           String          @unique
-  name             String
-  phone            String?
-  profilePhoto     String?
-  qualifications   String
-  experience       Int
-  departmentId     String?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  deletedAt        DateTime?
-  assignments      Assignment[]
-  markedAttendance Attendance[]
-  schedules        ClassSchedule[]
-  department       Department?     @relation(fields: [departmentId], references: [id])
-  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                   String                @id @default(uuid())
+  userId               String                @unique
+  name                 String
+  phone                String?
+  personalEmail        String?
+  profilePhoto         String?
+  isCounsellor         Boolean               @default(false)
+  departmentId         String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  deletedAt            DateTime?
+  assignments          Assignment[]
+  markedAttendance     Attendance[]
+  schedules            ClassSchedule[]
+  department           Department?           @relation(fields: [departmentId], references: [id])
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teacherSubjects      TeacherSubject[]
+  counsellorStudents   CounsellorAssignment[]
 
   @@index([departmentId])
 }
 
 model Student {
-  id            String                 @id @default(uuid())
-  userId        String                 @unique
-  name          String
-  rollNumber    String                 @unique
-  phone         String?
-  profilePhoto  String?
-  address       String?
-  departmentId  String?
-  semester      Int                    @default(1)
-  admissionDate DateTime               @default(now())
-  parentName    String
-  parentEmail   String
-  parentPhone   String
-  parentId      String?
-  createdAt     DateTime               @default(now())
-  updatedAt     DateTime               @updatedAt
-  deletedAt     DateTime?
-  submissions   AssignmentSubmission[]
-  attendance    Attendance[]
-  fees          Fee[]
-  placements    PlacementApplication[]
-  department    Department?            @relation(fields: [departmentId], references: [id])
-  parent        Parent?                @relation(fields: [parentId], references: [id])
-  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                   String                 @id @default(uuid())
+  userId               String                 @unique
+  name                 String
+  usn                  String                 @unique
+  phone                String?
+  personalEmail        String?
+  profilePhoto         String?
+  address              String?
+  section              String                 @default("A")
+  isSPC                Boolean                @default(false)
+  departmentId         String?
+  semester             Int                    @default(1)
+  admissionDate        DateTime               @default(now())
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  deletedAt            DateTime?
+  submissions          AssignmentSubmission[]
+  attendance           Attendance[]
+  fees                 Fee[]
+  placements           PlacementApplication[]
+  department           Department?            @relation(fields: [departmentId], references: [id])
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  electiveEnrollments  ElectiveEnrollment[]
+  counsellorAssignment CounsellorAssignment?
 
-  @@index([rollNumber])
+  @@index([usn])
   @@index([departmentId, semester])
-  @@index([parentId])
 }
 
-model Parent {
-  id        String    @id @default(uuid())
-  userId    String    @unique
-  name      String
-  phone     String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  students  Student[]
-}
+// ─── Department & Subjects ───────────────────────────────────
 
 model Department {
   id               String            @id @default(uuid())
@@ -116,6 +114,61 @@ model Department {
   students         Student[]
   teachers         Teacher[]
 }
+
+model Subject {
+  id                  String               @id @default(uuid())
+  name                String               @unique
+  code                String               @unique
+  isElective          Boolean              @default(false)
+  electiveGroup       String?
+  isUnlocked          Boolean              @default(false)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  teacherSubjects     TeacherSubject[]
+  electiveEnrollments ElectiveEnrollment[]
+}
+
+model TeacherSubject {
+  id        String   @id @default(uuid())
+  teacherId String
+  subjectId String
+  section   String?
+  createdAt DateTime @default(now())
+  teacher   Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, subjectId, section])
+  @@index([teacherId])
+  @@index([subjectId])
+}
+
+model ElectiveEnrollment {
+  id         String   @id @default(uuid())
+  studentId  String
+  subjectId  String
+  enrolledAt DateTime @default(now())
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject    Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, subjectId])
+  @@index([studentId])
+  @@index([subjectId])
+}
+
+// ─── Counsellor ──────────────────────────────────────────────
+
+model CounsellorAssignment {
+  id         String   @id @default(uuid())
+  teacherId  String
+  studentId  String   @unique
+  assignedAt DateTime @default(now())
+  teacher    Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([teacherId])
+}
+
+// ─── Courses & Academics ─────────────────────────────────────
 
 model Course {
   id               String            @id @default(uuid())
@@ -208,6 +261,8 @@ model AssignmentSubmission {
   @@index([studentId])
 }
 
+// ─── Fees ────────────────────────────────────────────────────
+
 model Fee {
   id            String    @id @default(uuid())
   studentId     String
@@ -223,6 +278,8 @@ model Fee {
   @@index([studentId])
 }
 
+// ─── Placements ──────────────────────────────────────────────
+
 model Placement {
   id                  String                 @id @default(uuid())
   company             String
@@ -231,9 +288,13 @@ model Placement {
   requirements        String
   eligibilityCriteria String
   deadline            DateTime
+  status              PlacementStatus        @default(UPCOMING)
+  postedById          String?
+  mediaUrls           String[]               @default([])
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
   deletedAt           DateTime?
+  postedBy            User?                  @relation(fields: [postedById], references: [id])
   applications        PlacementApplication[]
 }
 
@@ -252,6 +313,8 @@ model PlacementApplication {
   @@index([studentId])
 }
 
+// ─── Notices & Announcements ─────────────────────────────────
+
 model Notice {
   id         String         @id @default(uuid())
   title      String
@@ -265,6 +328,8 @@ model Notice {
 
   @@index([category])
 }
+
+// ─── Audit & System ──────────────────────────────────────────
 
 model AuditLog {
   id        String   @id @default(uuid())
@@ -304,11 +369,13 @@ model Notification {
   @@index([createdAt])
 }
 
+// ─── Discussions & Chat ──────────────────────────────────────
 
 model DiscussionGroup {
   id           String              @id @default(uuid())
   name         String
   description  String?
+  groupType    GroupType            @default(CUSTOM)
   departmentId String?
   courseId     String?
   createdById  String
@@ -318,29 +385,61 @@ model DiscussionGroup {
   createdBy    User                @relation("GroupCreator", fields: [createdById], references: [id], onDelete: Cascade)
   department   Department?         @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   messages     DiscussionMessage[]
+  members      GroupMember[]
 
   @@index([departmentId])
   @@index([courseId])
 }
 
-model DiscussionMessage {
+model GroupMember {
   id        String          @id @default(uuid())
   groupId   String
-  senderId  String
-  content   String
-  createdAt DateTime        @default(now())
+  userId    String
+  addedAt   DateTime        @default(now())
   group     DiscussionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  sender    User            @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([groupId])
+  @@index([userId])
+}
+
+model DiscussionMessage {
+  id                String            @id @default(uuid())
+  groupId           String
+  senderId          String
+  content           String
+  mediaUrl          String?
+  mediaType         MediaType         @default(TEXT)
+  isEdited          Boolean           @default(false)
+  deletedForEveryone Boolean          @default(false)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  group             DiscussionGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sender            User              @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  deletions         MessageDeletion[]
 
   @@index([groupId])
   @@index([senderId])
 }
 
+model MessageDeletion {
+  id        String            @id @default(uuid())
+  messageId String
+  userId    String
+  deletedAt DateTime          @default(now())
+  message   DiscussionMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+}
+
+// ─── Enums ───────────────────────────────────────────────────
+
 enum Role {
   ADMIN
   TEACHER
   STUDENT
-  PARENT
 }
 
 enum AttendanceStatus {
@@ -353,6 +452,12 @@ enum FeeStatus {
   PAID
   PENDING
   OVERDUE
+}
+
+enum PlacementStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
 }
 
 enum PlacementAppStatus {
@@ -374,4 +479,18 @@ enum NotificationType {
   SUCCESS
   WARNING
   DANGER
+}
+
+enum GroupType {
+  CUSTOM
+  SECTION_A
+  SECTION_B
+  ELECTIVE
+}
+
+enum MediaType {
+  TEXT
+  IMAGE
+  AUDIO
+  FILE
 }

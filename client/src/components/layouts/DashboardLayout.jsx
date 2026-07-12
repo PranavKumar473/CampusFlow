@@ -97,6 +97,9 @@ export default function DashboardLayout({ children }) {
 
 
   const handleLogout = async () => {
+    if (!window.confirm('Are you sure you want to log out of the CampusFlow portal?')) {
+      return;
+    }
     try {
       await axiosInstance.post('/auth/logout');
     } catch (err) {
@@ -117,18 +120,26 @@ export default function DashboardLayout({ children }) {
         { name: 'Discussions', path: '/admin/discussions', icon: MessageSquare },
         { name: 'Notice Board', path: '/admin/notices', icon: Megaphone },
         { name: 'Reports', path: '/admin/reports', icon: FileSpreadsheet },
+        { name: 'My Profile', path: '/admin/profile', icon: Users },
       ];
     }
     if (role === 'TEACHER') {
-      return [
+      const links = [
         { name: 'Dashboard', path: '/teacher/dashboard', icon: LayoutDashboard },
         { name: 'Manual Attendance', path: '/teacher/attendance', icon: ClipboardCheck },
         { name: 'QR Attendance', path: '/teacher/qr', icon: QrCode },
         { name: 'Assignments', path: '/teacher/assignments', icon: BookOpen },
         { name: 'Marks & Results', path: '/teacher/marks', icon: FileSpreadsheet },
+      ];
+      if (user.profile?.isCounsellor) {
+        links.push({ name: 'Counselling Panel', path: '/teacher/counsellor', icon: ClipboardCheck });
+      }
+      links.push(
         { name: 'Discussions', path: '/teacher/discussions', icon: MessageSquare },
         { name: 'Announcements', path: '/teacher/notices', icon: Megaphone },
-      ];
+        { name: 'My Profile', path: '/teacher/profile', icon: Users }
+      );
+      return links;
     }
     if (role === 'STUDENT') {
       return [
@@ -138,15 +149,10 @@ export default function DashboardLayout({ children }) {
         { name: 'Assignments', path: '/student/assignments', icon: BookOpen },
         { name: 'Fees & Invoices', path: '/student/fees', icon: DollarSign },
         { name: 'Placements', path: '/student/placements', icon: Briefcase },
+        { name: 'Elective Selection', path: '/student/electives', icon: BookOpen },
         { name: 'Discussions', path: '/student/discussions', icon: MessageSquare },
         { name: 'Announcements', path: '/student/notices', icon: Megaphone },
-      ];
-    }
-    if (role === 'PARENT') {
-      return [
-        { name: 'Dashboard', path: '/parent/dashboard', icon: LayoutDashboard },
-        { name: 'Discussions', path: '/parent/discussions', icon: MessageSquare },
-        { name: 'Notice Board', path: '/parent/notices', icon: Megaphone },
+        { name: 'My Profile', path: '/student/profile', icon: Users },
       ];
     }
     return [];
