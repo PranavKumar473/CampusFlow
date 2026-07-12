@@ -23,8 +23,9 @@ import counsellorRouter from './modules/counsellor/counsellor.routes.js';
 import electivesRouter from './modules/electives/electives.routes.js';
 
 
+// Trigger nodemon reload of updated env config
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 4000;
 
 // Security and utility middleware
 app.use(helmetMiddleware);
